@@ -291,10 +291,6 @@ class SpeechBubbleManager:
         self.last_random_time = current_time
 
     # --- helpers de haut niveau ---
-    def say(self, text_or_list: Union[str, List[str]], npc_reference=None,
-            duration: Optional[float] = None, color: Tuple[int, int, int] = (255, 255, 255)):
-        """Alias clair de add_bubble."""
-        self.add_bubble(text_or_list, npc_reference, duration, color)
 
     def speak_from_dict(self, loc: Dict, key_path: List[str], npc_reference=None,
                         duration: Optional[float] = None, color: Tuple[int, int, int] = (255, 255, 255)):

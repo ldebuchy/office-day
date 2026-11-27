@@ -7,7 +7,7 @@ import logging
 from typing import Dict, List, Optional, Tuple, Any
 import pygame
 from src.settings import VISIBLE_FLOOR_RADIUS, MIN_FLOOR, MAX_FLOOR
-from src.core.utils import load_json_safe, safe_get
+from src.core.utils import safe_get
 
 logger = logging.getLogger(__name__)
 

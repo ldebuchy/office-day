@@ -7,7 +7,7 @@ import logging
 import pygame
 from src.core.scene_manager import Scene
 from src.core.assets import asset_manager
-from src.settings import WIDTH, HEIGHT, FPS, WHITE, UI_HOVER, UI_PANEL
+from src.settings import WIDTH, HEIGHT, WHITE, UI_HOVER, UI_PANEL
 
 logger = logging.getLogger(__name__)
 

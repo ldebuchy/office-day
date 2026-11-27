@@ -16,7 +16,6 @@ from src.core.event_bus import event_bus, NPC_BUBBLE
 from src.core.scene_manager import Scene
 from src.core.utils import load_json_safe
 from src.settings import WIDTH, HEIGHT, DATA_PATH
-from src.ui.dialogue import DialogueSystem
 from src.ui.overlay import HUD, NotificationManager
 from src.ui.speech_bubbles import SpeechBubbleManager
 from src.scenes.gameplay_interactions import InteractionController
@@ -40,7 +39,6 @@ class GameplayScene(Scene):
         self.world_loader = WorldLoader()
         self.hud = HUD()
         self.notification_manager = NotificationManager()
-        self.dialogue_system = DialogueSystem()
         self.speech_bubbles = SpeechBubbleManager()
         self.camera = Camera(initial_y=0.0, speed=800.0)  # Caméra smooth et rapide pour les changements d'étage
         self.npc_movement_manager = NPCMovementManager()
@@ -190,20 +188,10 @@ class GameplayScene(Scene):
         # Charger les polices
         self.hud.load_fonts()
         self.notification_manager.load_fonts()
-        self.dialogue_system.load_fonts()
 
-        # Charger les données de dialogue
-        dialogue_path = DATA_PATH / "strings_fr.json"
-        self.dialogue_system.load_dialogue_data(dialogue_path)
 
     def handle_event(self, event):
         """Gère les événements."""
-        # Le dialogue a priorité sur tout
-        if self.dialogue_system.is_active():
-            consumed = self.dialogue_system.handle_event(event)
-            if consumed:
-                return
-
         # Gestion des événements HUD (icône tâches, panneau)
         if self.hud.handle_event(event):
             return
@@ -368,7 +356,6 @@ class GameplayScene(Scene):
     def _update_ui_systems(self, dt):
         """Met à jour les systèmes d'interface."""
         self.notification_manager.update(dt)
-        self.dialogue_system.update(dt)
         self.speech_bubbles.update(dt)
 
     def _handle_interactions(self):
@@ -952,8 +939,6 @@ class GameplayScene(Scene):
         # Notifications
         self.notification_manager.draw(screen)
 
-        # Dialogue
-        self.dialogue_system.draw(screen)
 
         # Bulles de conversation
         self.speech_bubbles.draw(screen)

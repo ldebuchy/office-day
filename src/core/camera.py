@@ -99,34 +99,7 @@ class Camera:
         """
         return (0.0, -self.y)
     
-    def world_to_screen(self, world_x: float, world_y: float) -> Tuple[float, float]:
-        """
-        Convertit des coordonnées monde en coordonnées écran.
-        
-        Args:
-            world_x: Position X dans le monde
-            world_y: Position Y dans le monde
-            
-        Returns:
-            Tuple (screen_x, screen_y)
-        """
-        offset_x, offset_y = self.get_offset()
-        return (world_x + offset_x, world_y + offset_y)
-    
-    def screen_to_world(self, screen_x: float, screen_y: float) -> Tuple[float, float]:
-        """
-        Convertit des coordonnées écran en coordonnées monde.
-        
-        Args:
-            screen_x: Position X à l'écran
-            screen_y: Position Y à l'écran
-            
-        Returns:
-            Tuple (world_x, world_y)
-        """
-        offset_x, offset_y = self.get_offset()
-        return (screen_x - offset_x, screen_y - offset_y)
-    
+
     def is_at_target(self) -> bool:
         """
         Vérifie si la caméra a atteint sa position cible.
@@ -136,12 +109,7 @@ class Camera:
         """
         return not self.is_moving
     
-    def snap_to_target(self) -> None:
-        """Force la caméra à sa position cible immédiatement."""
-        self.y = self.target_y
-        self.is_moving = False
-        logger.debug(f"Camera snapped to target y={self.target_y}")
-    
+
     def get_position(self) -> float:
         """
         Retourne la position Y actuelle de la caméra.
@@ -172,34 +140,3 @@ class Camera:
         self.max_y = max_y
         logger.debug(f"Camera bounds set: min_y={min_y}, max_y={max_y}")
     
-    def calculate_bounds(self, floor_count: int, floor_height: int, screen_height: int) -> None:
-        """
-        Calcule automatiquement les limites basées sur les étages.
-        
-        Args:
-            floor_count: Nombre d'étages
-            floor_height: Hauteur d'un étage
-            screen_height: Hauteur de l'écran
-        """
-        # Le premier étage est à y=0, le dernier à y=(floor_count-1)*floor_height
-        min_y = 0
-        max_y = (floor_count - 1) * floor_height
-        
-        # Ajuster pour que le dernier étage soit visible
-        max_y = max_y - (screen_height - floor_height)
-        
-        self.set_bounds(min_y, max_y)
-        logger.debug(f"Camera bounds calculated: min_y={min_y}, max_y={max_y}")
-    
-    def set_speed(self, max_speed: float, min_speed: float = None) -> None:
-        """
-        Ajuste la vitesse de la caméra.
-        
-        Args:
-            max_speed: Vitesse maximale en pixels/seconde
-            min_speed: Vitesse minimale en pixels/seconde (optionnel)
-        """
-        self.max_speed = max_speed
-        if min_speed is not None:
-            self.min_speed = min_speed
-        logger.debug(f"Camera speed updated: max={max_speed}, min={self.min_speed}")

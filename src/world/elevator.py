@@ -6,7 +6,6 @@ Gère le mouvement, les portes, et les animations de l'ascenseur.
 import logging
 from typing import Optional, List, Callable
 from enum import Enum
-import pygame
 from src.settings import MIN_FLOOR, MAX_FLOOR
 from src.core.utils import clamp, lerp
 

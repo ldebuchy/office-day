@@ -102,10 +102,7 @@ class GameClock:
         """Retourne l'heure actuelle au format "HH:MM"."""
         return self.current_time.strftime("%H:%M")
     
-    def get_detailed_time_str(self) -> str:
-        """Retourne l'heure actuelle au format "HH:MM:SS"."""
-        return self.current_time.strftime("%H:%M:%S")
-    
+
     def is_deadline(self) -> bool:
         """Retourne True si l'heure de fin est atteinte."""
         return self.current_time >= self.end_time
@@ -127,51 +124,7 @@ class GameClock:
             return timedelta(0)
         return self.end_time - self.current_time
     
-    def get_remaining_minutes(self) -> int:
-        """Retourne le nombre de minutes restantes."""
-        remaining = self.get_remaining_time()
-        return int(remaining.total_seconds() / 60)
-    
-    def format_time(self, time_obj: Optional[datetime] = None) -> str:
-        """
-        Formate un temps pour l'affichage.
-        
-        Args:
-            time_obj: Objet datetime à formater, ou None pour l'heure actuelle
-            
-        Returns:
-            Chaîne formatée "HH:MM"
-        """
-        if time_obj is None:
-            time_obj = self.current_time
-        return time_obj.strftime("%H:%M")
-    
-    def is_time_before(self, target_time: str) -> bool:
-        """
-        Vérifie si l'heure actuelle est avant l'heure cible.
-        
-        Args:
-            target_time: Heure cible au format "HH:MM"
-            
-        Returns:
-            True si l'heure actuelle est avant l'heure cible
-        """
-        target = self._parse_time(target_time)
-        return self.current_time < target
-    
-    def is_time_after(self, target_time: str) -> bool:
-        """
-        Vérifie si l'heure actuelle est après l'heure cible.
-        
-        Args:
-            target_time: Heure cible au format "HH:MM"
-            
-        Returns:
-            True si l'heure actuelle est après l'heure cible
-        """
-        target = self._parse_time(target_time)
-        return self.current_time > target
-    
+
     def get_elapsed_real_time(self) -> float:
         """Retourne le temps réel écoulé en secondes."""
         return self.total_real_seconds

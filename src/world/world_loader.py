@@ -4,9 +4,7 @@ Initialise le bâtiment, les tâches, et coordonne tous les systèmes world.
 """
 
 import logging
-import random
-from typing import Optional, Dict, Any, List
-from pathlib import Path
+from typing import Optional, Dict, Any
 
 from src.settings import DATA_PATH
 from src.world.building import Building
@@ -14,7 +12,6 @@ from src.world.elevator import Elevator
 from src.world.entities import EntityManager
 from src.world.tasks import TaskManager
 from src.core.utils import load_json_safe
-from src.core.assets import asset_manager
 
 logger = logging.getLogger(__name__)
 

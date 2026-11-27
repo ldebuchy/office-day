@@ -5,9 +5,7 @@ Gère le mouvement semi-aléatoire des NPCs avec évitement des collisions.
 
 import logging
 import random
-import math
-from typing import List, Dict, Tuple, Optional
-import pygame
+from typing import List, Dict, Tuple
 
 from src.settings import MIN_FLOOR
 

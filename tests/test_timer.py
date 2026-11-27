@@ -3,7 +3,6 @@ Tests pour le système d'horloge diégétique.
 """
 
 import pytest
-from datetime import datetime
 from src.core.timer import GameClock
 
 
@@ -69,17 +68,7 @@ class TestGameClock:
         assert clock.get_progress() == 0.0
         assert clock.total_real_seconds == 0.0
     
-    def test_time_comparisons(self):
-        """Test des comparaisons temporelles."""
-        clock = GameClock("09:00", "09:18", 60.0)
-        clock.start()
-        clock.tick(2.0)  # Avancer de 2 minutes de jeu
-        
-        assert clock.is_time_after("09:00")
-        assert clock.is_time_before("09:18")
-        assert not clock.is_time_before("09:00")
-        assert not clock.is_time_after("09:18")
-    
+
     def test_remaining_time(self):
         """Test du calcul du temps restant."""
         clock = GameClock("09:00", "09:18", 60.0)  # 18 minutes de jeu
@@ -87,10 +76,7 @@ class TestGameClock:
         clock.tick(5.0)  # 5 minutes de jeu écoulées
         
         remaining = clock.get_remaining_time()
-        remaining_minutes = clock.get_remaining_minutes()
-        
-        assert remaining_minutes == 13  # 18 - 5 = 13
-        assert remaining.total_seconds() > 0
+        assert remaining.total_seconds() == 13 * 60  # 18 - 5 = 13 minutes
     
     def test_invalid_time_format(self):
         """Test avec format d'heure invalide."""
@@ -100,19 +86,7 @@ class TestGameClock:
         with pytest.raises(ValueError):
             GameClock("09:00", "invalid")
     
-    def test_format_time(self):
-        """Test du formatage des heures."""
-        clock = GameClock("09:00", "09:18")
-        
-        # Test avec heure actuelle
-        formatted = clock.format_time()
-        assert formatted == "09:00"
-        
-        # Test avec heure spécifique
-        test_time = datetime(2025, 1, 6, 10, 15, 30)
-        formatted = clock.format_time(test_time)
-        assert formatted == "10:15"
-    
+
     def test_speed_effects(self):
         """Test des effets de la vitesse."""
         # Horloge lente

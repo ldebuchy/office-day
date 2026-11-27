@@ -4,7 +4,7 @@ Gère les spritesheets et animations temporelles.
 """
 
 import logging
-from typing import Dict, Any, Optional, List
+from typing import Dict, Optional, List
 import pygame
 from src.core.assets import asset_manager
 

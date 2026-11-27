@@ -37,7 +37,6 @@ PLAYER_TARGET_HEIGHT_RATIO = 0  # Ratio de hauteur cible du joueur
 
 # Configuration des assets
 ASSETS_PATH = Path("assets")
-ALT_ASSETS_PATH = Path("aassets")  # Dossier alternatif si présent
 DATA_PATH = Path("src/data")
 
 # Configuration de développement

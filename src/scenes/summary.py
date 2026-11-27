@@ -133,7 +133,6 @@ class SummaryScene(Scene):
         screen.blit(panel_surface, panel_rect.topleft)
 
         # Bordure
-        border_color = (*UI_TEXT, alpha)
         if alpha > 50:  # Éviter les bordures trop faibles
             pygame.draw.rect(screen, UI_TEXT, panel_rect, 2)
 
