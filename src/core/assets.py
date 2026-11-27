@@ -75,7 +75,7 @@ class AssetManager:
         if "version" not in self.manifest:
             logger.warning("Manifest missing version field")
 
-        expected_sections = ["images", "spritesheets", "tilesets", "backgrounds", "fonts", "audio"]
+        expected_sections = ["images", "backgrounds", "fonts", "audio"]
         for section in expected_sections:
             if section not in self.manifest:
                 logger.debug(f"Manifest missing optional section: {section}")
@@ -383,7 +383,7 @@ class AssetManager:
         Récupère une section du manifest.
 
         Args:
-            section: Nom de la section (images, spritesheets, sfx, music, etc.)
+            section: Nom de la section (images, backgrounds, fonts, audio)
 
         Returns:
             Dictionnaire de la section ou None si non trouvée

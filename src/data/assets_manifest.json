@@ -56,12 +56,6 @@
       "frame_h": 109,
       "description": "Jim Halpert - Commercial"
     },
-    "employee_4": {
-      "path": "sprites/employee_4.png",
-      "frame_w": 73,
-      "frame_h": 109,
-      "description": "Sprite du joueur (Ryan Howard)"
-    },
     "employee_5": {
       "path": "sprites/employee_5.png",
       "frame_w": 73,
@@ -165,34 +159,7 @@
       "description": "Bureau"
     }
   },
-  "spritesheets": {
-    "player_walk": {
-      "path": "sprites/player_walk.png",
-      "frame_w": 73,
-      "frame_h": 109,
-      "fps": 8,
-      "frames": 4,
-      "description": "Animation marche du joueur"
-    }
-  },
-  "tilesets": {},
   "backgrounds": {
-    "floor_90": {
-      "path": "backgrounds/floor_90.png",
-      "description": "Fond étage par défaut"
-    },
-    "floor_95": {
-      "path": "backgrounds/floor_95.png",
-      "description": "Fond étage 20 - Accueil"
-    },
-    "floor_96": {
-      "path": "backgrounds/floor_96.png",
-      "description": "Fond étage 21 - Bureaux"
-    },
-    "floor_default": {
-      "path": "backgrounds/floor_default.png",
-      "description": "Fond d'étage par défaut"
-    },
     "floor_complete": {
       "path": "backgrounds/floor.jpg",
       "description": "Sprite d'étage complet avec ascenseur intégré"
@@ -227,27 +194,27 @@
   "audio": {
     "sfx": {
       "elevator_ding": {
-        "path": "sfx/elevator_ding.wav",
+        "path": "sfx/elevator_ding.ogg",
         "volume": 0.7,
         "description": "Son ding d'ascenseur"
       },
       "printer_sound": {
-        "path": "sfx/printer.wav",
+        "path": "sfx/printer.ogg",
         "volume": 0.6,
         "description": "Son d'imprimante"
       },
       "paper_pickup": {
-        "path": "sfx/keyboard_typing.wav",
+        "path": "sfx/keyboard_typing.ogg",
         "volume": 0.4,
         "description": "Son ramasser papier"
       },
       "coffee_sip": {
-        "path": "sfx/coffee_sip.wav",
+        "path": "sfx/coffee_sip.ogg",
         "volume": 0.5,
         "description": "Son boire café"
       },
       "water_plant": {
-        "path": "sfx/water_plant.wav",
+        "path": "sfx/water_plant.ogg",
         "volume": 0.5,
         "description": "Son arroser plante"
       },
@@ -262,22 +229,22 @@
         "description": "Fermeture des portes d'ascenseur"
       },
       "elevator_bell": {
-        "path": "sfx/elevator_ding.wav",
+        "path": "sfx/elevator_ding.ogg",
         "volume": 0.4,
         "description": "Cloche d'ascenseur"
       },
       "phone_pickup": {
-        "path": "sfx/phone_pickup.wav",
+        "path": "sfx/phone_pickup.ogg",
         "volume": 0.8,
         "description": "Son de décrochage de téléphone"
       },
       "keyboard_typing": {
-        "path": "sfx/keyboard_typing.wav",
+        "path": "sfx/keyboard_typing.ogg",
         "volume": 0.7,
         "description": "Son de frappe au clavier"
       },
       "phone_ring": {
-        "path": "sfx/phone_pickup.wav",
+        "path": "sfx/phone_pickup.ogg",
         "volume": 0.9,
         "description": "Son de téléphone qui sonne"
       }
