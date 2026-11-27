@@ -7,6 +7,8 @@ from datetime import datetime, timedelta
 from typing import Optional
 import logging
 
+from src.core.event_bus import event_bus, TIME_REACHED
+
 logger = logging.getLogger(__name__)
 
 
@@ -62,6 +64,7 @@ class GameClock:
         """Remet l'horloge à l'heure de début."""
         self.current_time = self.start_time
         self.total_real_seconds = 0.0
+        self._last_minute_emitted = None
         logger.info("GameClock reset")
     
     def tick(self, dt: float) -> None:
@@ -85,19 +88,11 @@ class GameClock:
             logger.warning("Deadline reached - GameClock stopped")
 
         # Émettre un événement à chaque changement de minute in-game
-        try:
-            from src.core.event_bus import event_bus  # import local pour éviter import cycles
-            minute_str = self.current_time.strftime("%H:%M")
-            if minute_str != self._last_minute_emitted:
-                self._last_minute_emitted = minute_str
-                # TIME_TICK toutes les minutes
-                event_bus.emit("TIME_TICK", {"time": minute_str})
-                # TIME_REACHED générique et spécifique
-                event_bus.emit("TIME_REACHED", {"time": minute_str})
-                event_bus.emit(f"TIME_REACHED:{minute_str}", {"time": minute_str})
-        except Exception:
-            # L'EventBus est optionnel; ignorer silencieusement si indisponible
-            pass
+        minute_str = self.current_time.strftime("%H:%M")
+        if minute_str != self._last_minute_emitted:
+            self._last_minute_emitted = minute_str
+            event_bus.emit(TIME_REACHED, {"time": minute_str})
+            event_bus.emit(f"{TIME_REACHED}:{minute_str}", {"time": minute_str})
     
     def get_time(self) -> datetime:
         """Retourne l'heure actuelle du jeu."""

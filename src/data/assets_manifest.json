@@ -8,12 +8,6 @@
       "frame_h": 109,
       "description": "Joueur au repos"
     },
-    "elevator": {
-      "path": "sprites/elevator.png",
-      "frame_w": 96,
-      "frame_h": 180,
-      "description": "Cabine d'ascenseur"
-    },
     "elevator_open": {
       "path": "sprites/elevator_open.png",
       "frame_w": 96,
@@ -128,42 +122,6 @@
       "frame_h": 312,
       "description": "Boss Reed"
     },
-    "water_dispenser": {
-      "path": "sprites/water_dispenser.png",
-      "frame_w": 48,
-      "frame_h": 64,
-      "description": "Distributeur d'eau"
-    },
-    "plant_pot": {
-      "path": "sprites/plant_pot.png",
-      "frame_w": 48,
-      "frame_h": 64,
-      "description": "Pot de plante"
-    },
-    "papers_stack": {
-      "path": "sprites/papers_stack.png",
-      "frame_w": 32,
-      "frame_h": 32,
-      "description": "Pile de papiers"
-    },
-    "trash_bin_red": {
-      "path": "sprites/trash_bin_red.png",
-      "frame_w": 48,
-      "frame_h": 64,
-      "description": "Poubelle rouge"
-    },
-    "window_marker": {
-      "path": "sprites/window_marker.png",
-      "frame_w": 32,
-      "frame_h": 32,
-      "description": "Marqueur de fenêtre"
-    },
-    "badge": {
-      "path": "sprites/badge.png",
-      "frame_w": 24,
-      "frame_h": 24,
-      "description": "Badge d'accès"
-    },
     "interactable_plant": {
       "path": "sprites/plant.png",
       "frame_w": 72,
@@ -205,54 +163,6 @@
       "frame_w": 144,
       "frame_h": 72,
       "description": "Bureau"
-    },
-    "supply_closet": {
-      "path": "sprites/supply_closet.png",
-      "frame_w": 48,
-      "frame_h": 64,
-      "description": "Placard à fournitures"
-    },
-    "stapler": {
-      "path": "sprites/stapler.png",
-      "frame_w": 32,
-      "frame_h": 24,
-      "description": "Agrafeuse"
-    },
-    "cable_pile": {
-      "path": "sprites/cable_pile.png",
-      "frame_w": 40,
-      "frame_h": 16,
-      "description": "Pile de câbles"
-    },
-    "mug": {
-      "path": "sprites/mug.png",
-      "frame_w": 24,
-      "frame_h": 32,
-      "description": "Mug de café"
-    },
-    "sink": {
-      "path": "sprites/sink.png",
-      "frame_w": 48,
-      "frame_h": 40,
-      "description": "Évier"
-    },
-    "copier": {
-      "path": "sprites/copier.png",
-      "frame_w": 64,
-      "frame_h": 80,
-      "description": "Photocopieuse"
-    },
-    "air_vent": {
-      "path": "sprites/air_vent.png",
-      "frame_w": 32,
-      "frame_h": 24,
-      "description": "Bouche d'aération"
-    },
-    "whiteboard": {
-      "path": "sprites/whiteboard.png",
-      "frame_w": 96,
-      "frame_h": 64,
-      "description": "Tableau blanc"
     }
   },
   "spritesheets": {
@@ -278,14 +188,6 @@
     "floor_96": {
       "path": "backgrounds/floor_96.png",
       "description": "Fond étage 21 - Bureaux"
-    },
-    "floor_97_open": {
-      "path": "backgrounds/floor_97.png",
-      "description": "Fond étage 22 - Open-space"
-    },
-    "floor_98_boss": {
-      "path": "backgrounds/floor_98.png",
-      "description": "Fond étage 23 - Bureau du boss"
     },
     "floor_default": {
       "path": "backgrounds/floor_default.png",
@@ -340,16 +242,6 @@
         "volume": 0.5,
         "description": "Son arroser plante"
       },
-      "ui_click": {
-        "path": "sfx/ui_click.wav",
-        "volume": 0.6,
-        "description": "Clic UI"
-      },
-      "task_complete": {
-        "path": "sfx/task_complete.wav",
-        "volume": 0.8,
-        "description": "Tâche terminée"
-      },
       "office_ambiance": {
         "path": "sfx/Office ambiance - Office sound effects.mp3",
         "volume": 0.7,
@@ -389,10 +281,10 @@
         "description": "Musique d'ambiance Lobby Time"
       },
       "anxiety": {
-        "path": "music/Kevin MacLeod Anxiety.mp3",
+        "path": "music/End Game Approach.mp3",
         "volume": 0.9,
         "loop": true,
-        "description": "Musique de tension Anxiety"
+        "description": "Musique de tension des deux dernières minutes"
       }
     }
   }

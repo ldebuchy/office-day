@@ -1,6 +1,5 @@
 import logging
 import random
-import time
 from typing import Dict, List, Optional, Tuple, Union
 import pygame
 from src.core.assets import asset_manager
@@ -56,9 +55,8 @@ class SpeechBubble:
         screen_w = _get_screen_bounds()
         self.max_width = max_width or max(250, min(int(screen_w * 0.6), 520))
 
-        # états
-        self.start_time = time.time()
-        self.segment_start_time = self.start_time
+        # états (le temps avance avec le dt de update, donc s'arrête en pause)
+        self.segment_elapsed = 0.0
         self.duration = duration  # si None => auto
         self.bubble_surface = None
         self.x = 0
@@ -162,7 +160,7 @@ class SpeechBubble:
 
         # reset timer de segment avec durée auto
         self.segment_duration = self._auto_duration_for(text)
-        self.segment_start_time = time.time()
+        self.segment_elapsed = 0.0
         self.alpha = 255
 
     # ---------- cycle de vie ----------
@@ -186,7 +184,8 @@ class SpeechBubble:
                 self.x = int(self.npc_reference.x - bw // 2)
                 self.y = int(self.npc_reference.y - 80)
 
-        elapsed_segment = time.time() - self.segment_start_time
+        self.segment_elapsed += dt
+        elapsed_segment = self.segment_elapsed
 
         # fade out dans les 0.5 dernières secondes du segment
         if elapsed_segment > self.segment_duration - 0.5:
@@ -236,6 +235,7 @@ class SpeechBubbleManager:
             "Bon courage pour la présentation !",
             "Comment ça va aujourd'hui ?",
         ]
+        self.elapsed = 0.0  # horloge interne en secondes réelles de jeu
         self.last_random_time = 0.0
         self.random_interval = 15.0
         self._delayed: Optional[Tuple[float, str, object, Tuple[int,int,int]]] = None
@@ -251,13 +251,14 @@ class SpeechBubbleManager:
         # Éliminer l'ancienne bulle du même NPC avant d'ajouter la nouvelle
         if npc_reference is not None:
             self.bubbles = [b for b in self.bubbles if b.npc_reference is not npc_reference]
-        
+
         bubble = SpeechBubble(text_or_list, npc_reference, duration, color)
         self.bubbles.append(bubble)
         sample = text_or_list[0] if isinstance(text_or_list, list) and text_or_list else text_or_list
         logger.debug(f"Speech bubble added: {str(sample)[:40]}...")
 
-    def add_random_conversation(self, npcs: List, current_time: float):
+    def add_random_conversation(self, npcs: List):
+        current_time = self.elapsed
         if current_time - self.last_random_time < self.random_interval:
             return
         if len(npcs) < 2:
@@ -285,7 +286,7 @@ class SpeechBubbleManager:
             responses = ["Ah oui !", "Exactement !", "Je vois...", "Intéressant !", "Bien sûr !", "C'est vrai !"]
             resp = random.choice(responses)
             # on programme l'affichage dans ~1.5s
-            self._delayed = (time.time() + 1.5, resp, npc2, (255, 200, 200))
+            self._delayed = (self.elapsed + 1.5, resp, npc2, (255, 200, 200))
 
         self.last_random_time = current_time
 
@@ -314,26 +315,24 @@ class SpeechBubbleManager:
     def _handle_delayed_if_needed(self):
         if self._delayed:
             when, text, npc, color = self._delayed
-            if time.time() >= when:
+            if self.elapsed >= when:
                 self.add_bubble(text, npc, None, color)
                 self._delayed = None
 
     def update(self, dt: float):
         """Met à jour bulles + réponses retardées et supprime celles expirées."""
-        # réponses planifiées
+        self.elapsed += dt
         self._handle_delayed_if_needed()
 
-        # met à jour chaque bulle et garde celles encore actives
+        screen_w = _get_screen_bounds()
         alive: List[SpeechBubble] = []
         for b in self.bubbles:
-            # clamp à l'écran (évite que la bulle soit coupée hors-écran)
+            if not b.update(dt):
+                continue
+            # clamp à l'écran après le suivi de l'ancre, sinon update() l'écrase
             if b.bubble_surface:
-                screen_w = _get_screen_bounds()
-                bw = b.bubble_surface.get_width()
-                # si pas d'ancre NPC, b.x/y restent ce qu'ils sont (tu peux les setter à la création)
-                b.x = max(8, min(b.x, screen_w - bw - 8))
-            if b.update(dt):
-                alive.append(b)
+                b.x = max(8, min(b.x, screen_w - b.bubble_surface.get_width() - 8))
+            alive.append(b)
         self.bubbles = alive
 
     def draw(self, screen: pygame.Surface):

@@ -5,7 +5,6 @@ Adaptation du menu existant au nouveau système de scènes.
 
 import logging
 import pygame
-import sys
 from src.core.scene_manager import Scene
 from src.core.assets import asset_manager
 from src.settings import WIDTH, HEIGHT, FPS, WHITE, UI_HOVER, UI_PANEL
@@ -85,11 +84,7 @@ class MenuScene(Scene):
     
     def handle_event(self, event):
         """Gère les événements."""
-        if event.type == pygame.QUIT:
-            pygame.quit()
-            sys.exit()
-        
-        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             for rect, text in self.buttons:
                 if rect.collidepoint(event.pos):
                     self._handle_button_click(text)

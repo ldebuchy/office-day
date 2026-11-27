@@ -4,7 +4,7 @@ Permet de basculer entre menu, gameplay, pause, summary, etc.
 """
 
 import logging
-from typing import Dict, Any, Optional, Type
+from typing import Any, Callable, Dict, Optional, Type
 from abc import ABC, abstractmethod
 import pygame
 
@@ -67,6 +67,12 @@ class Scene(ABC):
         self.is_active = False
         self.transition_data.clear()
         logger.debug(f"Exited scene: {self.__class__.__name__}")
+
+    def pause(self) -> None:
+        """Appelé quand une autre scène est empilée par-dessus celle-ci (ex : menu pause)."""
+
+    def resume(self) -> None:
+        """Appelé quand la scène redevient active après un pop_scene()."""
     
     def switch_to(self, scene_name: str, **kwargs) -> None:
         """
@@ -84,8 +90,9 @@ class SceneManager:
     Gestionnaire central des scènes du jeu.
     """
     
-    def __init__(self):
+    def __init__(self, on_quit: Optional[Callable[[], None]] = None):
         self.scenes: Dict[str, Scene] = {}
+        self._on_quit = on_quit
         self.current_scene: Optional[Scene] = None
         self.scene_stack: list[str] = []  # Pour gérer pause/resume
         # Contexte partagé accessible aux scènes (ex: horloge globale)
@@ -122,9 +129,11 @@ class SceneManager:
             logger.error(f"Scene '{name}' not found")
             return False
         
-        # Quitter la scène actuelle
+        # Quitter la scène actuelle et celles qui sont empilées dessous
         if self.current_scene:
             self.current_scene.exit()
+        while self.scene_stack:
+            self.scenes[self.scene_stack.pop()].exit()
         
         # Entrer dans la nouvelle scène
         new_scene = self.scenes[name]
@@ -154,7 +163,7 @@ class SceneManager:
             current_name = self._get_scene_name(self.current_scene)
             if current_name:
                 self.scene_stack.append(current_name)
-                self.current_scene.exit()
+                self.current_scene.pause()
         
         # Activer la nouvelle scène
         new_scene = self.scenes[name]
@@ -182,7 +191,7 @@ class SceneManager:
         # Revenir à la scène précédente
         previous_name = self.scene_stack.pop()
         previous_scene = self.scenes[previous_name]
-        previous_scene.enter()
+        previous_scene.resume()
         self.current_scene = previous_scene
         
         logger.info(f"Popped to scene: {previous_name}")
@@ -202,10 +211,6 @@ class SceneManager:
             if registered_scene is scene:
                 return name
         return None
-    
-    def get_current_scene(self) -> Optional[Scene]:
-        """Retourne la scène actuellement active."""
-        return self.current_scene
     
     def get_current_scene_name(self) -> Optional[str]:
         """Retourne le nom de la scène actuellement active."""
@@ -242,24 +247,8 @@ class SceneManager:
         """
         if self.current_scene:
             self.current_scene.draw(screen)
-    
-    def has_scene(self, name: str) -> bool:
-        """
-        Vérifie si une scène est enregistrée.
-        
-        Args:
-            name: Nom de la scène
-            
-        Returns:
-            True si la scène existe
-        """
-        return name in self.scenes
-    
-    def list_scenes(self) -> list[str]:
-        """Retourne la liste des noms de scènes enregistrées."""
-        return list(self.scenes.keys())
-    
-    def clear_stack(self) -> None:
-        """Vide la pile de scènes."""
-        self.scene_stack.clear()
-        logger.debug("Scene stack cleared")
+
+    def quit_game(self) -> None:
+        """Demande la fermeture du jeu (callback fourni par Game)."""
+        if self._on_quit:
+            self._on_quit()

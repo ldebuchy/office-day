@@ -245,6 +245,13 @@
       "J'ai encore 3 rapports à taper avant ce soir...",
       "Tu as vu la nouvelle machine à café ? Elle est géniale !",
       "Parfois j'ai l'impression d'être la seule à faire tourner ce bureau !"
+    ],
+    "jim_after_M3": [
+      "Nickel, la compta te remercie."
+    ],
+    "guard_offer_badge": [
+      "Quelqu'un a perdu son badge à l'accueil.",
+      "Si tu le trouves, ramène-le moi."
     ]
   },
   "notifications": {

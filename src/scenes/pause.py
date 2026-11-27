@@ -96,15 +96,13 @@ class PauseScene(Scene):
     def _handle_menu(self):
         """Retourne au menu principal."""
         logger.info("Returning to main menu")
-        # Vider la pile et aller au menu
-        self.scene_manager.clear_stack()
+        # switch_scene quitte aussi la partie empilée sous la pause
         self.scene_manager.switch_scene("menu")
     
     def _handle_quit(self):
         """Quitte le jeu."""
         logger.info("Quitting game from pause")
-        pygame.quit()
-        exit()
+        self.scene_manager.quit_game()
     
     def update(self, dt):
         """Met à jour la scène."""

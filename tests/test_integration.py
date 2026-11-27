@@ -8,7 +8,6 @@ from pathlib import Path
 # Ajouter le dossier racine au path pour les imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-import pytest
 import pygame
 from src.core.camera import Camera
 from src.world.building import Building, Floor
@@ -17,24 +16,21 @@ from src.core.assets import asset_manager
 
 
 def test_camera_movement():
-    """Test que la caméra se déplace correctement vers sa cible."""
+    """La caméra avance vers sa cible en ralentissant à l'approche, puis s'arrête dessus."""
     camera = Camera(initial_y=0.0, speed=100.0)
-    
-    # Définir une cible
+
     camera.set_target(100.0)
     assert camera.is_moving
     assert camera.get_target() == 100.0
-    
-    # Simuler une frame de 0.5 seconde
+
     camera.update(0.5)
-    
-    # La caméra devrait avoir bougé de 50 pixels (100 * 0.5)
-    assert camera.get_position() == 50.0
+    first_step = camera.get_position()
+    assert 0.0 < first_step < 100.0
     assert camera.is_moving
-    
-    # Simuler une autre frame pour atteindre la cible
-    camera.update(0.6)  # Un peu plus de temps pour être sûr
-    assert abs(camera.get_position() - 100.0) < 1.0  # Tolérance
+
+    for _ in range(200):
+        camera.update(0.1)
+    assert camera.get_position() == 100.0
     assert camera.is_at_target()
 
 

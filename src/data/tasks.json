@@ -15,7 +15,8 @@
       "required": true,
       "priority": 100,
       "interactable_id": "boss_reed",
-      "action": "talk"
+      "action": "talk",
+      "done_dialogue": "boss_reed"
     },
     {
       "id": "chat_with_jim",
@@ -25,23 +26,28 @@
       "floor": 22,
       "npc_id": "jim_halpert_it",
       "reward_points": 1,
-      "dependencies": ["M1"],
+      "dependencies": [
+        "M1"
+      ],
       "completion_message": "Vous avez parlé à Jim.",
       "allow_unassigned_completion": true,
       "required": true,
       "priority": 95,
       "interactable_id": "jim_halpert_it",
-      "action": "talk"
+      "action": "talk",
+      "done_dialogue": "jim_offer_M3"
     },
     {
       "id": "M3",
       "title": "Imprimante capricieuse",
       "description": "Réparer l'imprimante de l'open-space.",
       "type": "interaction",
-      "floor": 22,
+      "floor": 23,
       "interactable_id": "printer_97",
       "reward_points": 10,
-      "dependencies": ["chat_with_jim"],
+      "dependencies": [
+        "chat_with_jim"
+      ],
       "completion_message": "L'imprimante fonctionne à nouveau.",
       "allow_unassigned_completion": true,
       "required": true,
@@ -56,13 +62,16 @@
       "floor": 24,
       "npc_id": "boss_reed",
       "reward_points": 8,
-      "dependencies": ["M3"],
+      "dependencies": [
+        "M3"
+      ],
       "completion_message": "Le boss est informé.",
       "allow_unassigned_completion": true,
       "required": true,
       "priority": 85,
       "interactable_id": "boss_reed",
-      "action": "talk"
+      "action": "talk",
+      "done_dialogue": "boss_reed_after_M3"
     },
     {
       "id": "M5",
@@ -70,11 +79,15 @@
       "description": "Imprimer les documents demandés par le boss",
       "required": true,
       "priority": 80,
-      "dependencies": ["M4"],
+      "dependencies": [
+        "M4"
+      ],
       "completion_message": "Les documents ont été imprimés",
       "interactable_id": "printer_97",
       "action": "collect",
-      "gives_flag": "has_boss_docs"
+      "gives_flag": "has_boss_docs",
+      "floor": 23,
+      "type": "interaction"
     },
     {
       "id": "M6",
@@ -84,15 +97,18 @@
       "floor": 24,
       "npc_id": "boss_reed",
       "reward_points": 5,
-      "dependencies": ["M5"],
+      "dependencies": [
+        "M5"
+      ],
       "completion_message": "Le boss a reçu les documents.",
       "allow_unassigned_completion": true,
       "required": true,
       "priority": 75,
       "interactable_id": "boss_reed",
-      "action": "talk",
+      "action": "deliver",
       "needs_flag": "has_boss_docs",
-      "clears_flag": "has_boss_docs"
+      "clears_flag": "has_boss_docs",
+      "done_dialogue": "boss_reed_after_M5"
     },
     {
       "id": "M7",
@@ -100,17 +116,17 @@
       "description": "Le boss vous demande de veiller à sa plante. Trouvez de l'eau et arrosez-la.",
       "type": "interaction",
       "floor": 24,
-      "interactable_id": "plant_99",
+      "interactable_id": "plant_98",
       "reward_points": 5,
-      "dependencies": ["M6"],
+      "dependencies": [
+        "M6"
+      ],
       "completion_message": "La plante du boss est arrosée.",
       "allow_unassigned_completion": true,
       "required": true,
       "priority": 70,
       "action": "interact",
-      "needs_flag": "has_water_cup",
-      "clears_flag": "has_water_cup",
-      "gives_flag": "plant_99_watered"
+      "needs_flag": "has_water"
     }
   ],
   "side_tasks": [
@@ -119,7 +135,7 @@
       "title": "Prendre de l'eau",
       "description": "Remplir une bouteille au distributeur.",
       "type": "interaction",
-      "floor": 22,
+      "floor": 23,
       "interactable_id": "water_97",
       "reward_points": 3,
       "dependencies": [],
@@ -127,7 +143,9 @@
       "allow_unassigned_completion": true,
       "required": false,
       "priority": 40,
-      "tags": ["auto"],
+      "tags": [
+        "auto"
+      ],
       "action": "collect",
       "gives_flag": "has_water"
     },
@@ -136,23 +154,28 @@
       "title": "Main verte",
       "description": "Arroser la plante de l'open-space.",
       "type": "interaction",
-      "floor": 22,
+      "floor": 23,
       "interactable_id": "plant_97",
       "reward_points": 2,
-      "dependencies": ["water_plants"],
+      "dependencies": [
+        "water_plants"
+      ],
       "completion_message": "La plante paraît plus heureuse.",
       "allow_unassigned_completion": true,
       "required": false,
       "priority": 35,
       "action": "interact",
-      "needs_flag": "has_water"
+      "needs_flag": "has_water",
+      "tags": [
+        "auto"
+      ]
     },
     {
       "id": "S2",
       "title": "Papiers éparpillés",
       "description": "Ramasser 3 piles de feuilles sur le plateau.",
       "type": "collection",
-      "floor": 22,
+      "floor": 23,
       "interactable_id": "papers_97_*",
       "reward_points": 3,
       "dependencies": [],
@@ -162,32 +185,40 @@
       "priority": 34,
       "action": "collect_multi",
       "collect_goal": 3,
-      "gives_flag": "papers_collected"
+      "gives_flag": "papers_collected",
+      "tags": [
+        "auto"
+      ]
     },
     {
       "id": "S3",
       "title": "Tri express",
       "description": "Déposer les papiers à la corbeille rouge.",
       "type": "interaction",
-      "floor": 22,
+      "floor": 23,
       "interactable_id": "trash_97",
       "reward_points": 2,
-      "dependencies": ["S2"],
+      "dependencies": [
+        "S2"
+      ],
       "completion_message": "Papiers triés.",
       "allow_unassigned_completion": true,
       "required": false,
       "priority": 33,
       "action": "deliver",
       "needs_flag": "papers_collected",
-      "clears_flag": "papers_collected"
+      "clears_flag": "papers_collected",
+      "tags": [
+        "auto"
+      ]
     },
     {
       "id": "kelly_coffee_quest",
       "title": "Un café pour Kelly",
       "description": "Servir un café à Kelly.",
       "type": "interaction",
-      "floor": 21,
-      "interactable_id": "coffee_96",
+      "floor": 23,
+      "interactable_id": "coffee_machine_97",
       "reward_points": 2,
       "dependencies": [],
       "completion_message": "Vous avez préparé un café pour Kelly.",
@@ -201,11 +232,13 @@
       "id": "kelly_give_coffee",
       "title": "Apporter le café à Kelly",
       "description": "Donner le café à Kelly.",
-      "type": "deliver",
-      "floor": 22,
+      "type": "dialogue",
+      "floor": 21,
       "npc_id": "kelly_kapoor_marketing",
       "reward_points": 2,
-      "dependencies": ["kelly_coffee_quest"],
+      "dependencies": [
+        "kelly_coffee_quest"
+      ],
       "completion_message": "Kelly a reçu son café.",
       "allow_unassigned_completion": true,
       "required": false,
@@ -213,25 +246,8 @@
       "interactable_id": "kelly_kapoor_marketing",
       "action": "deliver",
       "needs_flag": "has_coffee_for_kelly",
-      "clears_flag": "has_coffee_for_kelly"
-    },
-    {
-      "id": "S5",
-      "title": "Pause avec Kelly",
-      "description": "Apporter le café à Kelly.",
-      "type": "dialogue",
-      "floor": 21,
-      "npc_id": "kelly",
-      "reward_points": 3,
-      "dependencies": ["kelly_give_coffee"],
-      "completion_message": "Kelly apprécie le café.",
-      "allow_unassigned_completion": true,
-      "required": false,
-      "priority": 31,
-      "interactable_id": "kelly",
-      "action": "deliver",
-      "needs_flag": "has_coffee",
-      "clears_flag": "has_coffee"
+      "clears_flag": "has_coffee_for_kelly",
+      "done_dialogue": "kelly_receive_coffee"
     },
     {
       "id": "S6",
@@ -239,7 +255,7 @@
       "description": "Rendre le badge trouvé à l'agent de sécurité.",
       "type": "interaction",
       "floor": 20,
-      "interactable_id": "badge_95",
+      "interactable_id": "badge_90",
       "reward_points": 2,
       "dependencies": [],
       "completion_message": "Badge récupéré.",
@@ -257,7 +273,9 @@
       "floor": 20,
       "npc_id": "guard",
       "reward_points": 3,
-      "dependencies": ["S6"],
+      "dependencies": [
+        "S6"
+      ],
       "completion_message": "Badge remis.",
       "allow_unassigned_completion": true,
       "required": false,
@@ -265,14 +283,15 @@
       "interactable_id": "guard",
       "action": "deliver",
       "needs_flag": "has_badge",
-      "clears_flag": "has_badge"
+      "clears_flag": "has_badge",
+      "done_dialogue": "guard_badge"
     },
     {
       "id": "S8",
       "title": "Respirer un peu",
       "description": "Prendre 10 secondes à la baie vitrée.",
       "type": "interaction",
-      "floor": 22,
+      "floor": 23,
       "interactable_id": "window_97",
       "reward_points": 1,
       "dependencies": [],
@@ -281,19 +300,10 @@
       "required": false,
       "priority": 27,
       "action": "linger",
-      "linger_seconds": 10
-    },
-    {
-      "id": "S10",
-      "title": "Recharger la machine",
-      "description": "Charger la machine à café en capsules.",
-      "required": false,
-      "priority": 44,
-      "dependencies": ["S9"],
-      "interactable_id": "coffee_97",
-      "action": "deliver",
-      "needs_flag": "capsules",
-      "clears_flag": "capsules"
+      "linger_seconds": 10,
+      "tags": [
+        "auto"
+      ]
     },
     {
       "id": "S17",
@@ -303,7 +313,13 @@
       "priority": 37,
       "interactable_id": "copier_97",
       "action": "collect",
-      "gives_flag": "copies_pack"
+      "gives_flag": "copies_pack",
+      "floor": 23,
+      "type": "interaction",
+      "dependencies": [],
+      "tags": [
+        "auto"
+      ]
     },
     {
       "id": "S18",
@@ -311,11 +327,18 @@
       "description": "Apporter les copies au boss.",
       "required": false,
       "priority": 36,
-      "dependencies": ["S17"],
-      "interactable_id": "boss_reed",
+      "dependencies": [
+        "S17"
+      ],
       "action": "deliver",
       "needs_flag": "copies_pack",
-      "clears_flag": "copies_pack"
+      "clears_flag": "copies_pack",
+      "npc_id": "boss_reed",
+      "type": "dialogue",
+      "floor": 24,
+      "tags": [
+        "auto"
+      ]
     }
   ]
 }

@@ -17,3 +17,5 @@ extend-exclude = [".venv"]
 # B : pièges courants (bugbear)
 # E9 : erreurs de syntaxe
 select = ["F", "B", "E9"]
+# B027 : les hooks optionnels vides de Scene (pause, resume) sont voulus
+ignore = ["B027"]

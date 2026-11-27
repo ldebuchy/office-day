@@ -3,7 +3,7 @@ Tests pour le système d'horloge diégétique.
 """
 
 import pytest
-from datetime import datetime, timedelta
+from datetime import datetime
 from src.core.timer import GameClock
 
 

@@ -2,7 +2,6 @@
 Tests pour le système de tâches.
 """
 
-import pytest
 from src.world.tasks import Task, TaskManager, TaskType, TaskStatus
 
 
@@ -198,7 +197,8 @@ class TestTaskManager:
             id="task1",
             title="Disponible",
             description="Test",
-            task_type=TaskType.INTERACTION
+            task_type=TaskType.INTERACTION,
+            required=True
         )
         
         # Tâche verrouillée
@@ -207,7 +207,8 @@ class TestTaskManager:
             title="Verrouillée",
             description="Test",
             task_type=TaskType.INTERACTION,
-            dependencies=["task1"]
+            dependencies=["task1"],
+            required=True
         )
         
         self.manager.add_task(task1)
@@ -224,7 +225,8 @@ class TestTaskManager:
             title="Test",
             description="Test",
             task_type=TaskType.INTERACTION,
-            reward_points=10
+            reward_points=10,
+            required=True
         )
         
         self.manager.add_task(task)
@@ -263,7 +265,8 @@ class TestTaskManager:
             description="Test",
             task_type=TaskType.DIALOGUE,
             reward_points=5,
-            required=False
+            required=False,
+            tags=["auto"]
         )
         
         self.manager.add_task(task1)
@@ -274,7 +277,7 @@ class TestTaskManager:
         
         assert stats["total_tasks"] == 2
         assert stats["completed_tasks"] == 1
-        assert stats["available_tasks"] == 1  # task2 encore disponible
+        assert stats["available_tasks"] == 1  # task2 (annexe "auto") encore disponible
         assert stats["main_tasks_completed"] == 1
         assert stats["side_tasks_completed"] == 0
         assert stats["total_points"] == 10

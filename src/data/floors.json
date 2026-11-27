@@ -4,349 +4,416 @@
   "max_floor": 24,
   "elevator_position_x": 64,
   "floor_height": 150,
-  "default_bg_key": "floor_default",
   "floors": {
     "24": {
       "name": "Direction",
-      "bg_key": "floor_98_boss",
-      "rooms": ["office_director", "meeting_room"],
+      "rooms": [
+        "office_director",
+        "meeting_room"
+      ],
       "objects": [
         {
           "id": "papers_98",
           "kind": "papers",
           "x": 350,
-          "y": 0,
-          "props": {"task_id": "organize_papers"}
+          "y": 0
         },
         {
           "id": "plant_98",
           "kind": "plant",
           "x": 500,
           "y": 0,
-          "props": {"task_id": "water_plant", "thirst": 0.8}
+          "props": {
+            "thirst": 0.8
+          }
         },
         {
           "id": "boss_reed",
           "kind": "npc",
           "x": 800,
           "y": 0,
-          "props": {"name": "Boss Reed", "dialogue_key": "boss_reed", "sprite_key": "boss"}
+          "props": {
+            "name": "Boss Reed",
+            "dialogue_key": "boss_morning",
+            "sprite_key": "boss",
+            "progress_dialogues": [
+              {
+                "until": "M3",
+                "key": "boss_reed_after_M1"
+              }
+            ]
+          }
         },
         {
           "id": "erin_hannon_direction",
           "kind": "npc",
           "x": 650,
           "y": 0,
-          "props": {"name": "Erin", "dialogue_key": "erin", "sprite_key": "employee_14"}
+          "props": {
+            "name": "Erin",
+            "dialogue_key": "erin",
+            "sprite_key": "employee_14"
+          }
         },
         {
           "id": "desk_98",
           "kind": "desk",
           "x": 600,
-          "y": 0,
-          "props": {"task_id": "desk_organization"}
+          "y": 0
         },
         {
           "id": "meeting_98",
           "kind": "meeting",
           "x": 600,
-          "y": 0,
-          "props": {"sprite_key": "meeting_room"}
+          "y": 0
         },
         {
           "id": "whiteboard_98",
           "kind": "whiteboard",
           "x": 640,
-          "y": 0,
-          "props": {"sprite_key": "whiteboard"}
+          "y": 0
         }
       ]
     },
     "23": {
       "name": "Finance",
-      "bg_key": "floor_95",
-      "rooms": ["office_hr", "archive_room"],
+      "rooms": [
+        "office_hr",
+        "archive_room"
+      ],
       "objects": [
         {
           "id": "printer_97",
           "kind": "printer",
           "x": 400,
           "y": 0,
-          "props": {"task_id": "fix_printer", "jammed": true}
+          "props": {
+            "jammed": true
+          }
         },
         {
           "id": "coffee_machine_97",
           "kind": "coffee",
           "x": 550,
-          "y": 0,
-          "props": {"task_id": "coffee_break"}
+          "y": 0
         },
         {
           "id": "water_97",
           "kind": "water",
           "x": 460,
-          "y": 0,
-          "props": {"sprite_key": "water_dispenser"}
+          "y": 0
         },
         {
           "id": "angela_martin",
           "kind": "npc",
           "x": 200,
           "y": 0,
-          "props": {"name": "Angela", "dialogue_key": "angela", "sprite_key": "employee_5"}
+          "props": {
+            "name": "Angela",
+            "dialogue_key": "angela",
+            "sprite_key": "employee_5"
+          }
         },
         {
           "id": "creed_bratton",
           "kind": "npc",
           "x": 400,
           "y": 0,
-          "props": {"name": "Creed", "dialogue_key": "creed", "sprite_key": "employee_10"}
+          "props": {
+            "name": "Creed",
+            "dialogue_key": "creed",
+            "sprite_key": "employee_10"
+          }
         },
         {
           "id": "toby_flenderson_finance",
           "kind": "npc",
           "x": 600,
           "y": 0,
-          "props": {"name": "Toby", "dialogue_key": "toby", "sprite_key": "employee_11"}
+          "props": {
+            "name": "Toby",
+            "dialogue_key": "toby",
+            "sprite_key": "employee_11"
+          }
         },
         {
           "id": "plant_97",
           "kind": "plant",
           "x": 720,
-          "y": 0,
-          "props": {"sprite_key": "plant_pot"}
+          "y": 0
         },
         {
           "id": "papers_97_1",
           "kind": "papers",
           "x": 610,
-          "y": 0,
-          "props": {"sprite_key": "papers_stack"}
+          "y": 0
         },
         {
           "id": "papers_97_2",
           "kind": "papers",
           "x": 780,
-          "y": 0,
-          "props": {"sprite_key": "papers_stack"}
+          "y": 0
         },
         {
           "id": "papers_97_3",
           "kind": "papers",
           "x": 910,
-          "y": 0,
-          "props": {"sprite_key": "papers_stack"}
+          "y": 0
         },
         {
           "id": "trash_97",
           "kind": "trash",
           "x": 820,
-          "y": 0,
-          "props": {"sprite_key": "trash_bin_red"}
+          "y": 0
         },
-        
         {
           "id": "window_97",
           "kind": "window",
           "x": 1040,
-          "y": 0,
-          "props": {"sprite_key": "window_marker"}
+          "y": 0
         },
         {
           "id": "supply_97",
           "kind": "supply",
           "x": 480,
-          "y": 0,
-          "props": {"sprite_key": "supply_closet"}
+          "y": 0
         },
         {
           "id": "stapler_97",
           "kind": "stapler",
           "x": 760,
-          "y": 0,
-          "props": {"sprite_key": "stapler"}
+          "y": 0
         },
         {
           "id": "cables_97",
           "kind": "cables",
           "x": 700,
-          "y": 0,
-          "props": {"sprite_key": "cable_pile"}
+          "y": 0
         },
         {
           "id": "mug_97_1",
           "kind": "mug",
           "x": 620,
-          "y": 0,
-          "props": {"sprite_key": "mug"}
+          "y": 0
         },
         {
           "id": "mug_97_2",
           "kind": "mug",
           "x": 845,
-          "y": 0,
-          "props": {"sprite_key": "mug"}
+          "y": 0
         },
         {
           "id": "mug_97_3",
           "kind": "mug",
           "x": 960,
-          "y": 0,
-          "props": {"sprite_key": "mug"}
+          "y": 0
         },
         {
           "id": "sink_97",
           "kind": "sink",
           "x": 530,
-          "y": 0,
-          "props": {"sprite_key": "sink"}
+          "y": 0
         },
         {
           "id": "copier_97",
           "kind": "copier",
           "x": 640,
-          "y": 0,
-          "props": {"sprite_key": "copier"}
+          "y": 0
         },
         {
           "id": "vents_97",
           "kind": "vents",
           "x": 900,
-          "y": 0,
-          "props": {"sprite_key": "air_vent"}
+          "y": 0
         }
       ]
     },
     "22": {
       "name": "IT",
-      "bg_key": "floor_96",
-      "rooms": ["hallway", "office_open"],
+      "rooms": [
+        "hallway",
+        "office_open"
+      ],
       "objects": [
         {
           "id": "lightbulb_96",
           "kind": "lightbulb",
           "x": 450,
-          "y": 0,
-          "props": {"task_id": "change_lightbulb"}
+          "y": 0
         },
         {
           "id": "water_96",
           "kind": "water",
           "x": 500,
-          "y": 0,
-          "props": {"task_id": "water_plants"}
+          "y": 0
         },
         {
           "id": "jim_halpert_it",
           "kind": "npc",
           "x": 300,
           "y": 0,
-          "props": {"name": "Jim", "dialogue_key": "jim", "sprite_key": "employee_3"}
+          "props": {
+            "name": "Jim",
+            "dialogue_key": "jim_after_M3",
+            "sprite_key": "employee_3",
+            "progress_dialogues": [
+              {
+                "until": "M3",
+                "key": "jim"
+              }
+            ]
+          }
         },
         {
           "id": "dwight_schrute_it",
           "kind": "npc",
           "x": 500,
           "y": 0,
-          "props": {"name": "Dwight", "dialogue_key": "dwight", "sprite_key": "employee_2"}
+          "props": {
+            "name": "Dwight",
+            "dialogue_key": "dwight",
+            "sprite_key": "employee_2"
+          }
         },
         {
           "id": "oscar_martinez_it",
           "kind": "npc",
           "x": 700,
           "y": 0,
-          "props": {"name": "Oscar", "dialogue_key": "oscar", "sprite_key": "employee_12"}
+          "props": {
+            "name": "Oscar",
+            "dialogue_key": "oscar",
+            "sprite_key": "employee_12"
+          }
         }
       ]
     },
     "21": {
       "name": "Marketing",
-      "bg_key": "floor_97_open",
-      "rooms": ["office_accounting", "office_small"],
+      "rooms": [
+        "office_accounting",
+        "office_small"
+      ],
       "objects": [
         {
           "id": "plant_95",
           "kind": "plant",
           "x": 180,
           "y": 0,
-          "props": {"thirst": 0.3}
+          "props": {
+            "thirst": 0.3
+          }
         },
         {
           "id": "kelly_kapoor_marketing",
           "kind": "npc",
           "x": 200,
           "y": 0,
-          "props": {"name": "Kelly", "dialogue_key": "kelly", "sprite_key": "employee_6"}
+          "props": {
+            "name": "Kelly",
+            "dialogue_key": "kelly_morning",
+            "sprite_key": "employee_6",
+            "offers": [
+              "kelly_coffee_quest",
+              "kelly_give_coffee"
+            ],
+            "offer_dialogue": "kelly_offer_coffee",
+            "wait_dialogue": "kelly_wait_coffee"
+          }
         },
         {
           "id": "kevin_malone_marketing",
           "kind": "npc",
           "x": 400,
           "y": 0,
-          "props": {"name": "Kevin", "dialogue_key": "kevin", "sprite_key": "employee_7"}
+          "props": {
+            "name": "Kevin",
+            "dialogue_key": "kevin",
+            "sprite_key": "employee_7"
+          }
         },
         {
           "id": "meredith_palmer_marketing",
           "kind": "npc",
           "x": 600,
           "y": 0,
-          "props": {"name": "Meredith", "dialogue_key": "meredith", "sprite_key": "employee_8"}
+          "props": {
+            "name": "Meredith",
+            "dialogue_key": "meredith",
+            "sprite_key": "employee_8"
+          }
         }
       ]
     },
     "20": {
       "name": "Ressources Humaines",
-      "bg_key": "floor_90",
-      "rooms": ["lobby", "reception"],
+      "rooms": [
+        "lobby",
+        "reception"
+      ],
       "objects": [
         {
           "id": "reception_90",
           "kind": "reception",
           "x": 350,
-          "y": 0,
-          "props": {"task_id": "badge_checkin"}
+          "y": 0
         },
         {
           "id": "receptionist_95",
           "kind": "receptionist",
           "x": 450,
-          "y": 0,
-          "props": {"task_id": "reception_duty"}
+          "y": 0
         },
         {
           "id": "phyllis_vance",
           "kind": "npc",
           "x": 300,
           "y": 0,
-          "props": {"name": "Phyllis", "dialogue_key": "phyllis", "sprite_key": "employee_9"}
+          "props": {
+            "name": "Phyllis",
+            "dialogue_key": "phyllis",
+            "sprite_key": "employee_9"
+          }
         },
         {
           "id": "badge_90",
           "kind": "pickup",
           "x": 540,
-          "y": 0,
-          "props": {"sprite_key": "badge"}
+          "y": 0
         },
         {
           "id": "guard",
           "kind": "npc",
           "x": 720,
           "y": 0,
-          "props": {"npc_id": "guard", "name": "Ryan", "dialogue_key": "guard_morning", "sprite_key": "employee_1"}
+          "props": {
+            "name": "Ryan",
+            "dialogue_key": "guard_morning",
+            "sprite_key": "employee_1",
+            "offers": [
+              "S6",
+              "S6b"
+            ],
+            "offer_dialogue": "guard_offer_badge"
+          }
         },
         {
           "id": "plant_lobby1",
           "kind": "plant",
           "x": 150,
           "y": 0,
-          "props": {"thirst": 0.6}
+          "props": {
+            "thirst": 0.6
+          }
         },
         {
           "id": "plant_lobby2",
           "kind": "plant",
           "x": 500,
           "y": 0,
-          "props": {"thirst": 0.4}
+          "props": {
+            "thirst": 0.4
+          }
         }
       ]
     }

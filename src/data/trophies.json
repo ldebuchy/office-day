@@ -8,7 +8,7 @@
       "icon": "🌱",
       "condition": {
         "type": "task_completed",
-        "task_id": "water_plant"
+        "task_id": "M7"
       },
       "rarity": "common",
       "points": 10
@@ -20,7 +20,7 @@
       "icon": "📄",
       "condition": {
         "type": "task_completed",
-        "task_id": "organize_papers"
+        "task_id": "S2"
       },
       "rarity": "common",
       "points": 8
@@ -32,7 +32,7 @@
       "icon": "🖨️",
       "condition": {
         "type": "task_completed",
-        "task_id": "fix_printer"
+        "task_id": "M3"
       },
       "rarity": "common",
       "points": 12
@@ -44,7 +44,7 @@
       "icon": "✅",
       "condition": {
         "type": "task_completed",
-        "task_id": "check_badge"
+        "task_id": "S6b"
       },
       "rarity": "common",
       "points": 5
@@ -87,11 +87,11 @@
     {
       "id": "explorateur",
       "name": "Explorateur",
-      "description": "Vous avez visité tous les étages du building.",
+      "description": "Vous avez visité tous les étages.",
       "icon": "🏢",
       "condition": {
         "type": "floors_visited",
-        "min_floors": 9
+        "min_floors": 5
       },
       "rarity": "uncommon",
       "points": 12
@@ -181,14 +181,14 @@
   ],
   "rarity_colors": {
     "common": "#FFFFFF",
-    "uncommon": "#1EFF00", 
+    "uncommon": "#1EFF00",
     "rare": "#0099FF",
     "legendary": "#FF6600"
   },
   "rarity_names": {
     "common": "Commun",
     "uncommon": "Peu commun",
-    "rare": "Rare", 
+    "rare": "Rare",
     "legendary": "Légendaire"
   }
 }
