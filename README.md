@@ -15,35 +15,35 @@ The game is short (about 5 minutes of real time for 18 in-game minutes), so play
 ## Features
 
 - **Five office floors (20 to 24).** Human Resources, Marketing, IT, Finance and Management, connected by an elevator. Each floor has its own colleagues and objects to interact with.
-- **20 tasks.** 7 main tasks form a chain of requests from the boss, and 13 optional side tasks include watering a plant, fixing the printer and bringing coffee to a colleague.
-- **Branching dialogue.** Conversations use a node graph with conditions and effects: a dialogue can set story flags and offer or reveal tasks.
-- **A real-time clock.** The clock drives a timeline of scripted events, such as the printer problem getting worse if you leave it and colleagues' conversations, as well as random interruptions like phone calls and urgent emails.
-- **A living office.** Colleagues walk around and chat in speech bubbles.
-- **15 trophies and an end-of-day summary.** Trophies range from common to legendary, for example *Explorer*, *Elevator Master* and *Last Minute*.
+- **18 tasks.** 7 main tasks form a chain of requests from the boss. 11 side tasks include watering a plant, picking up scattered papers, returning a lost badge to security and bringing coffee to a colleague.
+- **Quests driven by data.** Colleagues offer quests, some tasks need an item you pick up elsewhere first (water for the plants, printed documents for the boss), and characters change what they say as the story moves forward.
+- **A living office.** Colleagues walk around, chat with each other in speech bubbles, and a timeline triggers scripted remarks during the morning. The music changes for the last two minutes.
+- **15 trophies and an end-of-day summary**, for example *Explorer*, *Elevator Master* and *Last Minute*.
+- **French and English.** The language can be changed from the main menu and is remembered between sessions.
 
 ## Technical highlights
 
-The game runs on a small engine the team wrote on top of Pygame:
+The game runs on a small engine written on top of Pygame:
 
 | Area | Implementation |
 |---|---|
-| Architecture | Scene manager (menu, gameplay, pause, summary) and a publish/subscribe **event bus** that keeps game systems independent of each other |
-| Data-driven content | Floors, tasks, dialogue graphs, trophies, the event timeline and all text are **JSON files**, so designers can change content without touching code |
-| Asset pipeline | An asset manifest with automatic discovery and **placeholder fallbacks**, so a missing sprite never crashes the game |
-| Game systems | A game clock, timeline controller, interruption manager, smooth camera, NPC movement, elevator state machine, and a task and trophy system |
-| Audio | Audio manager with music, sound effects and randomized ambient sounds |
-| Quality | Unit and integration tests with **pytest** |
+| Architecture | Scene stack (menu, gameplay, pause, summary, credits) with pause/resume hooks, and a publish/subscribe **event bus** between the clock, the timeline and the scenes |
+| Data-driven content | Floors, characters, tasks, quest flags, trophies, the event timeline and **all text** are JSON files, so content changes need no code |
+| Translations | Every string goes through `t("key")`, with a French fallback; tests check that both languages have the same keys and that the pixel font can draw every character |
+| Asset pipeline | An asset manifest with **placeholder fallbacks**, so a missing sprite never crashes the game |
+| Rendering | Cached scaled sprites and labels, a smooth vertical camera, bubbles anchored to characters |
+| Quality | pytest suite (data integrity, quests, trophies, scene flow) and **ruff** linting |
 
 ## Controls
 
 | Action | Keys |
 |---|---|
 | Move | `←` `→` or `A` `D` |
-| Interact / talk | `E`, `Space` or `Enter` |
-| Use the elevator | `↑` `↓` |
-| Pause | `Esc` or `P` |
-
-The in-game text is in French.
+| Talk / interact | `E` |
+| Enter or leave the elevator | `C` (next to the elevator) |
+| Change floor | `↑` `↓` (inside the elevator) |
+| Tasks panel | `T` or the icon at the top right |
+| Pause | `Esc` |
 
 ## Getting started
 
@@ -59,10 +59,12 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Run the tests:
+Run the tests and the linter:
 
 ```bash
+pip install -r requirements-dev.txt
 python -m pytest
+python -m ruff check src tests tools
 ```
 
 ## Project structure
@@ -70,15 +72,15 @@ python -m pytest
 ```
 main.py          Entry point
 src/
-  core/          Engine: game loop, scenes, event bus, assets, audio, input, camera, clock
-  scenes/        Menu, gameplay, pause, end-of-morning summary
-  world/         Building, elevator, NPCs, tasks, triggers
-  ui/            HUD, dialogue box, speech bubbles, widgets
-  data/          JSON content: floors, tasks, dialogue, trophies, timeline, text
+  core/          Engine: game loop, scenes, event bus, assets, audio, camera, clock, translations
+  scenes/        Menu, gameplay (with its renderer and interaction logic), pause, summary, credits
+  world/         Building, player and NPCs, NPC movement, tasks, trophies
+  ui/            HUD, notifications, speech bubbles, widgets
+  data/          JSON content: floors, tasks, trophies, timeline, French and English text
 assets/          Sprites, backgrounds, music, sound effects, font
-tools/           Asset checker, sprite and interaction testers, pixel-art upscaler
+tools/           Asset checker, menu background generator, pixel-art upscaler
 tests/           pytest suite
-docs/            Asset and sprite guides
+docs/            Content guide (how to add floors, characters, tasks and text)
 ```
 
 ## Credits
