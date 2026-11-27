@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Dict, List, Optional, Set
 
+from src.core.i18n import lines
 from src.core.utils import load_json_safe, safe_get
 
 logger = logging.getLogger(__name__)
@@ -26,7 +27,6 @@ class TaskType(Enum):
 class TaskStatus(Enum):
     LOCKED = "locked"        # Dépendances non remplies, ou pas encore offerte
     AVAILABLE = "available"
-    IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
 
 
@@ -53,9 +53,6 @@ class Task:
     collect_goal: int = 0                  # nombre d'objets distincts à ramasser (collect_multi)
     linger_seconds: float = 0.0            # durée de la pause (linger)
     done_dialogue: Optional[str] = None    # réplique du PNJ ciblé quand la tâche est terminée
-    # Échéances optionnelles (affichées par le HUD)
-    due_by: Optional[str] = None
-    soft_due: Optional[str] = None
 
     @property
     def is_auto(self) -> bool:
@@ -113,10 +110,12 @@ class TaskManager:
             logger.warning(f"Unknown task type '{data.get('type')}' for {data['id']}, using INTERACTION")
             task_type = TaskType.INTERACTION
 
+        # Titre, description et message viennent de strings_<langue>.json (task_text.<id>)
+        text = lines(f"task_text.{data['id']}") or {}
         return Task(
             id=data["id"],
-            title=data.get("title", "Tâche sans nom"),
-            description=data.get("description", ""),
+            title=text.get("title", data["id"]),
+            description=text.get("description", ""),
             task_type=task_type,
             floor=data.get("floor"),
             interactable_id=data.get("interactable_id"),
@@ -124,7 +123,7 @@ class TaskManager:
             reward_points=int(data.get("reward_points", 0)),
             required=bool(data.get("required", required)),
             dependencies=list(data.get("dependencies") or []),
-            completion_message=data.get("completion_message", "Tâche terminée !"),
+            completion_message=text.get("done", ""),
             priority=int(data.get("priority", 0) or 0),
             tags=list(data.get("tags") or []),
             action=data.get("action", "interact"),
@@ -134,8 +133,6 @@ class TaskManager:
             collect_goal=int(data.get("collect_goal", 0)),
             linger_seconds=float(data.get("linger_seconds", 0)),
             done_dialogue=data.get("done_dialogue"),
-            due_by=data.get("due_by"),
-            soft_due=data.get("soft_due"),
         )
 
     def add_task(self, task: Task) -> None:

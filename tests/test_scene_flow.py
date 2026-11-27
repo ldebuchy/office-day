@@ -155,5 +155,5 @@ def test_new_game_restarts_the_clock(game_scenes):
 
 def test_menu_quit_button_quits(game_scenes):
     game_scenes.switch_scene("menu")
-    game_scenes.scenes["menu"]._handle_button_click("Quitter")
+    game_scenes.scenes["menu"].activate("quit")
     assert game_scenes.quit_calls == [True]

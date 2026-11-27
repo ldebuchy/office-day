@@ -1,8 +1,9 @@
 import logging
 import random
-from typing import Dict, List, Optional, Tuple, Union
+from typing import List, Optional, Tuple, Union
 import pygame
 from src.core.assets import asset_manager
+from src.core.i18n import lines
 
 logger = logging.getLogger(__name__)
 
@@ -200,26 +201,6 @@ class SpeechBubble:
 class SpeechBubbleManager:
     def __init__(self):
         self.bubbles: List[SpeechBubble] = []
-        self.random_phrases = [
-            "Tu as reçu l'invite pour 9h30 ?",
-            "Il y a des croissants en salle de pause !",
-            "Le flux ascenseur est calme pour une fois.",
-            "On a une livraison de documents vers 10h.",
-            "J'ai un appel avec un client plus tard.",
-            "Tu as testé la salle de réunion ?",
-            "Ça sent le café tout neuf.",
-            "Tu as vu le match hier soir ?",
-            "Il fait beau aujourd'hui !",
-            "Tu as vu le nouveau projet ?",
-            "Le café est vraiment bon ce matin.",
-            "J'ai hâte d'être en week-end.",
-            "Cette réunion était interminable...",
-            "Tu as fini tes rapports ?",
-            "On devrait déjeuner ensemble !",
-            "L'imprimante est encore en panne ?",
-            "Bon courage pour la présentation !",
-            "Comment ça va aujourd'hui ?",
-        ]
         self.elapsed = 0.0  # horloge interne en secondes réelles de jeu
         self.last_random_time = 0.0
         self.random_interval = 15.0
@@ -263,34 +244,18 @@ class SpeechBubbleManager:
                 return
 
         # Déclenche une petite conversation
-        phrase = random.choice(self.random_phrases)
+        phrase = random.choice(lines("chatter.phrases"))
         self.add_bubble(phrase, npc1, color=(200, 200, 255))
 
         # 30% de chances d'une réponse un peu plus tard
         if random.random() < 0.3:
-            responses = ["Ah oui !", "Exactement !", "Je vois...", "Intéressant !", "Bien sûr !", "C'est vrai !"]
-            resp = random.choice(responses)
+            resp = random.choice(lines("chatter.replies"))
             # on programme l'affichage dans ~1.5s
             self._delayed = (self.elapsed + 1.5, resp, npc2, (255, 200, 200))
 
         self.last_random_time = current_time
 
     # --- helpers de haut niveau ---
-
-    def speak_from_dict(self, loc: Dict, key_path: List[str], npc_reference=None,
-                        duration: Optional[float] = None, color: Tuple[int, int, int] = (255, 255, 255)):
-        """
-        Récupère proprement une clé de ton JSON (ex: key_path=['dialogues','boss_morning'])
-        et crée la/les bulles correspondantes. Accepte str ou List[str] dans le JSON.
-        """
-        try:
-            node = loc
-            for k in key_path:
-                node = node[k]
-        except Exception:
-            logger.warning(f"Clé introuvable dans le JSON: {'/'.join(key_path)}")
-            return
-        self.add_bubble(node, npc_reference, duration, color)
 
     # --- cycle de vie global ---
     def _handle_delayed_if_needed(self):

@@ -15,7 +15,6 @@ logger = logging.getLogger(__name__)
 @dataclass
 class Floor:
     number: int
-    name: str
     objects: List[Dict[str, Any]] = field(default_factory=list)
 
     @property
@@ -35,7 +34,6 @@ class Building:
             number = int(number_str)
             floors[number] = Floor(
                 number=number,
-                name=floor_data.get("name", f"Étage {number}"),
                 objects=[obj for obj in floor_data.get("objects", []) if isinstance(obj, dict)],
             )
         logger.info(f"Building loaded: {len(floors)} floors")

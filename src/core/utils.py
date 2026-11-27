@@ -79,21 +79,6 @@ def normalize_vector(vector: Tuple[float, float]) -> Tuple[float, float]:
     return (x / length, y / length)
 
 
-def point_in_rect(point: Tuple[float, float], rect: pygame.Rect) -> bool:
-    """
-    Vérifie si un point est dans un rectangle.
-    
-    Args:
-        point: Point (x, y)
-        rect: Rectangle pygame
-        
-    Returns:
-        True si le point est dans le rectangle
-    """
-    x, y = point
-    return rect.left <= x <= rect.right and rect.top <= y <= rect.bottom
-
-
 
 def safe_get(dictionary: Dict[str, Any], key: str, default: Any = None) -> Any:
     """
@@ -202,20 +187,12 @@ def create_text_surface(text: str, font: pygame.font.Font, color: Tuple[int, int
     return surface
 
 
-def draw_text_centered(surface: pygame.Surface, text: str, font: pygame.font.Font, 
-                      color: Tuple[int, int, int], center_pos: Tuple[int, int]) -> None:
-    """
-    Dessine du texte centré sur une surface.
-    
-    Args:
-        surface: Surface de destination
-        text: Texte à dessiner
-        font: Police à utiliser
-        color: Couleur du texte
-        center_pos: Position du centre (x, y)
-    """
-    text_surface = font.render(text, True, color)
-    text_rect = text_surface.get_rect(center=center_pos)
-    surface.blit(text_surface, text_rect)
+def draw_text_centered(surface: pygame.Surface, text: str, font: pygame.font.Font,
+                       color: Tuple[int, int, int], center_pos: Tuple[int, int], alpha: int = 255) -> None:
+    """Dessine du texte centré sur center_pos, avec une opacité optionnelle (0-255)."""
+    text_surface = font.render(text, True, color[:3])
+    if alpha < 255:
+        text_surface.set_alpha(alpha)
+    surface.blit(text_surface, text_surface.get_rect(center=center_pos))
 
 

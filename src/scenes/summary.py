@@ -1,332 +1,101 @@
 """
-Scène de résumé final pour Office Day.
-Affiche les trophées, statistiques, et un message respectueux.
+Écran de fin : bilan de la matinée et trophées obtenus.
 """
 
 import logging
+
 import pygame
-from src.core.scene_manager import Scene
+
 from src.core.assets import asset_manager
-from src.core.utils import load_json_safe
+from src.core.i18n import t
+from src.core.scene_manager import Scene
+from src.core.utils import draw_text_centered, load_json_safe
+from src.settings import DATA_PATH, END_TIME, HEIGHT, UI_TEXT, WIDTH
+from src.ui.widgets import Button, clicked_button, draw_panel
 from src.world.trophies import earned_trophies
-from src.settings import WIDTH, HEIGHT, UI_PANEL, UI_TEXT, UI_HOVER, DATA_PATH, END_TIME
 
 logger = logging.getLogger(__name__)
 
+FADE_DURATION = 2.0
+PANEL = pygame.Rect(50, 50, WIDTH - 100, HEIGHT - 100)
+MAX_TROPHIES_SHOWN = 5
+
 
 class SummaryScene(Scene):
-    """
-    Scène de résumé final.
-
-    Affiche les statistiques de la partie, les trophées obtenus,
-    et un message de conclusion respectueux.
-    """
-
     def __init__(self, scene_manager):
         super().__init__(scene_manager)
-
-        # Polices
-        self.font_title = None
-        self.font_subtitle = None
-        self.font_body = None
-        self.font_button = None
-
-        # Données
-        self.trophies_data = {}
-        self.game_stats = {}
+        self.stats = {}
         self.earned_trophies = []
-
-        # Bouton
-        self.button_continue = pygame.Rect(WIDTH//2 - 100, HEIGHT - 80, 200, 50)
-        self.hovered_button = False
-
-        # Animation
-        self.fade_in_time = 0.0
-        self.fade_duration = 2.0
-
-        logger.info("SummaryScene initialized")
+        self.elapsed = 0.0
+        self.continue_button = None
 
     def enter(self, **kwargs):
-        """Appelé en entrant dans la scène."""
         super().enter(**kwargs)
-
-        # Récupérer les statistiques de jeu
-        self.game_stats = kwargs.get('stats', {})
-        self.fade_in_time = 0.0
-
-        # Charger les polices
-        try:
-            self.font_title = asset_manager.get_font("title_font")
-            self.font_subtitle = asset_manager.get_font("ui_font")
-            self.font_body = asset_manager.get_font("body_font")
-            self.font_button = asset_manager.get_font("ui_font")
-        except Exception as e:
-            logger.error(f"Error loading fonts: {e}")
-            # Fallback vers polices système
-            self.font_title = pygame.font.SysFont(None, 36)
-            self.font_subtitle = pygame.font.SysFont(None, 24)
-            self.font_body = pygame.font.SysFont(None, 18)
-            self.font_button = pygame.font.SysFont(None, 24)
-
-        # Charger les données de trophées
-        self._load_trophies_data()
-
-        # Calculer les trophées obtenus
-        self._calculate_earned_trophies()
-
-        logger.info("Summary scene loaded with stats")
-
-    def _load_trophies_data(self):
-        """Charge les données de trophées."""
-        try:
-            trophies_path = DATA_PATH / "trophies.json"
-            self.trophies_data = load_json_safe(trophies_path) or {}
-            logger.debug("Trophies data loaded")
-        except Exception as e:
-            logger.error(f"Error loading trophies: {e}")
-            self.trophies_data = {}
-
-    def _calculate_earned_trophies(self):
-        """Calcule les trophées obtenus d'après les statistiques de la partie."""
-        self.earned_trophies = earned_trophies(self.trophies_data.get("trophies", []), self.game_stats)
+        self.stats = kwargs.get("stats", {})
+        self.elapsed = 0.0
+        trophies = (load_json_safe(DATA_PATH / "trophies.json") or {}).get("trophies", [])
+        self.earned_trophies = earned_trophies(trophies, self.stats)
         logger.info(f"Earned {len(self.earned_trophies)} trophies")
+        self.continue_button = Button("continue", t("ui.summary.continue"),
+                                      pygame.Rect(WIDTH // 2 - 100, HEIGHT - 80, 200, 50))
 
     def handle_event(self, event):
-        """Gère les événements."""
-        if event.type == pygame.MOUSEMOTION:
-            self.hovered_button = self.button_continue.collidepoint(event.pos)
-
-        elif event.type == pygame.MOUSEBUTTONDOWN:
-            if event.button == 1 and self.button_continue.collidepoint(event.pos):
-                self._handle_continue()
-
-        elif event.type == pygame.KEYDOWN:
-            if event.key in [pygame.K_RETURN, pygame.K_SPACE, pygame.K_ESCAPE]:
-                self._handle_continue()
-
-    def _handle_continue(self):
-        """Retourne au menu principal."""
-        logger.info("Returning to menu from summary")
-        self.switch_to("menu")
+        clicked = clicked_button([self.continue_button], event) == "continue"
+        pressed = event.type == pygame.KEYDOWN and event.key in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_ESCAPE)
+        if clicked or pressed:
+            self.switch_to("menu")
 
     def update(self, dt):
-        """Met à jour la scène."""
-        self.fade_in_time += dt
+        self.elapsed += dt
 
     def draw(self, screen):
-        """Dessine la scène."""
-        # Fond sombre
         screen.fill((20, 20, 30))
+        alpha = min(255, int(self.elapsed / FADE_DURATION * 255))
+        draw_panel(screen, PANEL, alpha)
 
-        # Calculer l'alpha pour le fade-in
-        alpha = min(255, int((self.fade_in_time / self.fade_duration) * 255))
+        title_font = asset_manager.get_font("title_font")
+        subtitle_font = asset_manager.get_font("ui_font")
+        body_font = asset_manager.get_font("body_font")
+        y = PANEL.y + 30
 
-        # Panneau principal
-        panel_width = WIDTH - 100
-        panel_height = HEIGHT - 100
-        panel_rect = pygame.Rect(50, 50, panel_width, panel_height)
-
-        # Fond du panneau avec alpha
-        panel_surface = pygame.Surface((panel_width, panel_height), pygame.SRCALPHA)
-        panel_color = (*UI_PANEL[:3], min(UI_PANEL[3], alpha))
-        panel_surface.fill(panel_color)
-        screen.blit(panel_surface, panel_rect.topleft)
-
-        # Bordure
-        if alpha > 50:  # Éviter les bordures trop faibles
-            pygame.draw.rect(screen, UI_TEXT, panel_rect, 2)
-
-        # Contenu avec alpha
-        self._draw_content(screen, panel_rect, alpha)
-
-    def _draw_content(self, screen, panel_rect, alpha):
-        """
-        Dessine le contenu du résumé.
-
-        Args:
-            screen: Surface de destination
-            panel_rect: Rectangle du panneau
-            alpha: Valeur alpha pour le fade-in
-        """
-        text_color = (*UI_TEXT, alpha)
-        y_offset = panel_rect.y + 30
-
-        # Titre principal (centré)
-        if self.font_title and alpha > 100:
-            self._draw_text_with_alpha(screen, "Résumé de votre journée",
-                                     self.font_title, text_color,
-                                     (WIDTH // 2, y_offset))
-            y_offset += 60
-
-        # Message contextuel (centré)
-        if self.font_body and alpha > 150:
-            context_lines = [
-                f"Il est {END_TIME}, la matinée est terminée.",
-                "Voici le bilan de votre début de journée.",
-                "",
-                "Merci d'avoir joué !"
-            ]
-            for line in context_lines:
-                if line.strip():
-                    self._draw_text_with_alpha(screen, line, self.font_body,
-                                             text_color, (WIDTH // 2, y_offset))
-                y_offset += 25
-            y_offset += 20
-
-        # --- Affichage côte à côte des stats et trophées, recentrés ---
-        if alpha > 200:
-            # Largeur totale des deux colonnes (ex: 60% du panneau)
-            total_columns_width = int(panel_rect.width * 0.6)
-            col_spacing = 32  # espace entre les deux colonnes
-            col_width = (total_columns_width - col_spacing) // 2
-            # Point de départ pour centrer le bloc
-            start_x = panel_rect.x + (panel_rect.width - total_columns_width) // 2
-            col1_x = start_x
-            col2_x = start_x + col_width + col_spacing
-            stats_y = y_offset
-            trophies_y = y_offset
-            # Dessiner stats à gauche
-            stats_max_y = self._draw_statistics(screen, col1_x, stats_y, col_width, text_color)
-            # Dessiner trophées à droite
-            trophies_max_y = self._draw_trophies(screen, col2_x, trophies_y, col_width, text_color)
-            # Prendre le plus grand y pour continuer le centrage du bouton
-            y_offset = max(stats_max_y, trophies_max_y) + 30
-
-        # Bouton continuer (centré)
-        if alpha > 200:
-            self._draw_continue_button(screen, alpha)
-
-    def _draw_statistics(self, screen, x_start, y_start, width, text_color):
-        """
-        Dessine les statistiques de jeu dans une colonne.
-
-        Args:
-            screen: Surface de destination
-            x_start: Position X de départ (gauche de la colonne)
-            y_start: Position Y de départ
-            width: Largeur de la colonne
-            text_color: Couleur du texte
-
-        Returns:
-            Nouvelle position Y (fin de la colonne)
-        """
-        if not self.font_subtitle or not self.font_body:
-            return y_start
-
-        y_offset = y_start
-
-        # Titre section
-        self._draw_text_with_alpha(screen, "Statistiques", self.font_subtitle,
-                                 text_color, (x_start + width // 2, y_offset))
-        y_offset += 35
-
-        # Stats - récupérer depuis les stats des tâches
-        tasks_stats = self.game_stats.get("tasks", {})
-        stats_to_show = [
-            ("Tâches terminées", tasks_stats.get("completed_tasks", 0)),
-            ("Points obtenus", tasks_stats.get("total_points", 0)),
-            ("Tâches principales", tasks_stats.get("main_tasks_completed", 0)),
-            ("Tâches annexes", tasks_stats.get("side_tasks_completed", 0)),
-            ("Progression générale", f"{int(tasks_stats.get('completion_percentage', 0) * 100)}%"),
-        ]
-
-        for label, value in stats_to_show:
-            stat_text = f"{label}: {value}"
-            self._draw_text_with_alpha(screen, stat_text, self.font_body,
-                                     text_color, (x_start + width // 2, y_offset))
-            y_offset += 22
-
-        return y_offset
-
-    def _draw_trophies(self, screen, x_start, y_start, width, text_color):
-        """
-        Dessine les trophées obtenus dans une colonne.
-
-        Args:
-            screen: Surface de destination
-            x_start: Position X de départ (gauche de la colonne)
-            y_start: Position Y de départ
-            width: Largeur de la colonne
-            text_color: Couleur du texte
-
-        Returns:
-            Nouvelle position Y (fin de la colonne)
-        """
-        if not self.font_subtitle or not self.font_body:
-            return y_start
-
-        y_offset = y_start
-
-        # Titre section
-        trophy_count = len(self.earned_trophies)
-        title = f"Trophées obtenus ({trophy_count})"
-        self._draw_text_with_alpha(screen, title, self.font_subtitle,
-                                 text_color, (x_start + width // 2, y_offset))
-        y_offset += 35
-
-        # Trophées
-        if self.earned_trophies:
-            for trophy in self.earned_trophies[:5]:  # Limiter à 5 pour l'espace
-                trophy_text = f"{trophy.get('icon', '🏆')} {trophy.get('name', 'Trophée')}"
-                self._draw_text_with_alpha(screen, trophy_text, self.font_body,
-                                         text_color, (x_start + width // 2, y_offset))
-                y_offset += 25
-        else:
-            self._draw_text_with_alpha(screen, "Aucun trophée obtenu cette fois.",
-                                     self.font_body, text_color, (x_start + width // 2, y_offset))
-            y_offset += 25
-
-        return y_offset
-
-    def _draw_continue_button(self, screen, alpha):
-        """
-        Dessine le bouton continuer.
-
-        Args:
-            screen: Surface de destination
-            alpha: Valeur alpha
-        """
-        # Couleur selon l'état
-        if self.hovered_button:
-            color = (*UI_HOVER[:3], min(UI_HOVER[3], alpha))
-            border_width = 3
-        else:
-            color = (*UI_PANEL[:3], min(UI_PANEL[3], alpha))
-            border_width = 2
-
-        # Fond du bouton
-        button_surface = pygame.Surface((self.button_continue.width, self.button_continue.height), pygame.SRCALPHA)
-        button_surface.fill(color)
-        screen.blit(button_surface, self.button_continue.topleft)
-
-        # Bordure
         if alpha > 100:
-            pygame.draw.rect(screen, UI_TEXT, self.button_continue, border_width)
+            draw_text_centered(screen, t("ui.summary.title"), title_font, UI_TEXT, (WIDTH // 2, y), alpha)
+            y += 60
+        if alpha > 150:
+            for line in (t("ui.summary.intro_1", time=END_TIME), t("ui.summary.intro_2"), "", t("ui.summary.thanks")):
+                if line:
+                    draw_text_centered(screen, line, body_font, UI_TEXT, (WIDTH // 2, y), alpha)
+                y += 25
+            y += 20
+        if alpha <= 200:
+            return
 
-        # Texte
-        if self.font_button and alpha > 150:
-            text_color = (*UI_TEXT, alpha)
-            self._draw_text_with_alpha(screen, "Continuer", self.font_button,
-                                     text_color, self.button_continue.center)
+        # Deux colonnes centrées : statistiques à gauche, trophées à droite
+        columns_width = int(PANEL.width * 0.6)
+        column_width = (columns_width - 32) // 2
+        left = PANEL.x + (PANEL.width - columns_width) // 2 + column_width // 2
+        right = left + column_width + 32
 
-    def _draw_text_with_alpha(self, screen, text, font, color, center_pos):
-        """
-        Dessine du texte avec transparence.
+        tasks = self.stats.get("tasks", {})
+        stats_lines = [
+            t("ui.summary.stat_completed", value=tasks.get("completed_tasks", 0)),
+            t("ui.summary.stat_points", value=tasks.get("total_points", 0)),
+            t("ui.summary.stat_main", value=tasks.get("main_tasks_completed", 0)),
+            t("ui.summary.stat_side", value=tasks.get("side_tasks_completed", 0)),
+            t("ui.summary.stat_progress", value=int(tasks.get("completion_percentage", 0) * 100)),
+        ]
+        self._draw_column(screen, left, y, t("ui.summary.stats_title"), stats_lines, 22, subtitle_font, body_font)
 
-        Args:
-            screen: Surface de destination
-            text: Texte à dessiner
-            font: Police à utiliser
-            color: Couleur avec alpha (R, G, B, A)
-            center_pos: Position du centre
-        """
-        # Créer la surface de texte
-        text_surface = font.render(text, True, color[:3])  # RGB seulement
+        trophy_lines = [t(f"trophies.{trophy['id']}.name") for trophy in self.earned_trophies[:MAX_TROPHIES_SHOWN]]
+        self._draw_column(screen, right, y, t("ui.summary.trophies_title", count=len(self.earned_trophies)),
+                          trophy_lines or [t("ui.summary.no_trophy")], 25, subtitle_font, body_font)
 
-        # Appliquer l'alpha si nécessaire
-        if len(color) > 3:
-            text_surface.set_alpha(color[3])
+        self.continue_button.draw(screen, subtitle_font, alpha)
 
-        # Centrer et dessiner
-        text_rect = text_surface.get_rect(center=center_pos)
-        screen.blit(text_surface, text_rect)
+    @staticmethod
+    def _draw_column(screen, center_x, y, title, column_lines, line_height, title_font, body_font) -> None:
+        draw_text_centered(screen, title, title_font, UI_TEXT, (center_x, y))
+        y += 35
+        for line in column_lines:
+            draw_text_centered(screen, line, body_font, UI_TEXT, (center_x, y))
+            y += line_height

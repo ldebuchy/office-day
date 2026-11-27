@@ -1,108 +1,373 @@
 {
-  "description": "Chaînes de localisation française",
+  "description": "Textes du jeu en français",
   "ui": {
-    "game_title": "Office Day",
+    "language_name": "Français",
     "menu": {
       "play": "Jouer",
-      "options": "Options",
+      "language": "Langue : {name}",
       "credits": "Crédits",
       "quit": "Quitter"
-    },
-    "hud": {
-      "time": "Heure",
-      "tasks": "Tâches",
-      "floor": "Étage",
-      "interact": "E : Interagir",
-      "elevator": "↑↓ : Ascenseur"
     },
     "pause": {
       "title": "Pause",
       "resume": "Reprendre",
       "menu": "Menu principal",
-      "quit": "Quitter"
+      "quit": "Quitter",
+      "hint_resume": "Échap/P : Reprendre",
+      "hint_menu_quit": "M : Menu  |  Q : Quitter"
+    },
+    "hud": {
+      "floor": "Étage {number} - {name}",
+      "tasks_title": "Tâches",
+      "main_tasks": "Principales",
+      "side_tasks": "Annexes"
     },
     "summary": {
       "title": "Résumé de votre journée",
-      "time_elapsed": "Temps écoulé",
-      "tasks_completed": "Tâches terminées",
-      "total_points": "Points totaux",
-      "trophies_earned": "Trophées obtenus",
+      "intro_1": "Il est {time}, la matinée est terminée.",
+      "intro_2": "Voici le bilan de votre début de journée.",
+      "thanks": "Merci d'avoir joué !",
+      "stats_title": "Statistiques",
+      "stat_completed": "Tâches terminées : {value}",
+      "stat_points": "Points obtenus : {value}",
+      "stat_main": "Tâches principales : {value}",
+      "stat_side": "Tâches annexes : {value}",
+      "stat_progress": "Progression générale : {value}%",
+      "trophies_title": "Trophées obtenus ({count})",
+      "no_trophy": "Aucun trophée obtenu cette fois.",
       "continue": "Continuer"
+    },
+    "credits": {
+      "back": "Retour"
+    },
+    "ending": "Fin de la matinée !"
+  },
+  "hint": {
+    "talk": "E : Parler à {name}",
+    "object_default": "E : Examiner",
+    "object": {
+      "plant": "E : Arroser la plante",
+      "papers": "E : Ranger les papiers",
+      "printer": "E : Utiliser l'imprimante",
+      "reception": "E : Utiliser la borne d'accueil",
+      "coffee": "E : Utiliser la machine à café",
+      "water": "E : Utiliser la fontaine",
+      "copier": "E : Utiliser la photocopieuse",
+      "trash": "E : Utiliser la corbeille",
+      "pickup": "E : Ramasser",
+      "window": "E : Regarder par la fenêtre"
+    },
+    "elevator_ride": "^/v : Changer d'étage | C : Sortir",
+    "elevator_enter": "C : Entrer dans l'ascenseur"
+  },
+  "notify": {
+    "nothing_here": "Rien à faire ici.",
+    "task_done": "Tâche terminée : {title}"
+  },
+  "interact": {
+    "missing": "Il me manque quelque chose...",
+    "collect_more": "Encore quelques-uns...",
+    "linger": "Un moment de détente...",
+    "feedback": {
+      "plant": "*glou glou*",
+      "papers": "Tout bien rangé !",
+      "printer": "*vrrrr* Ça marche !",
+      "coffee": "Mmmh, ça sent bon !",
+      "water": "De l'eau fraîche.",
+      "pickup": "Badge en poche !",
+      "trash": "Débarrassé !",
+      "copier": "Les copies sont prêtes."
+    },
+    "hint": {
+      "plant": "Je devrais d'abord trouver de l'eau.",
+      "trash": "Je n'ai rien à déposer.",
+      "printer": "C'est une imprimante.",
+      "coffee": "Pas le moment.",
+      "papers": "On me demandera peut-être de les trier.",
+      "pickup": "Pas maintenant.",
+      "supply": "Je devrais voir si quelqu'un a demandé quelque chose.",
+      "stapler": "Il me faut des agrafes.",
+      "copier": "On m'a demandé un dossier ?",
+      "vents": "Juste un coup d'œil.",
+      "whiteboard": "Je peux le nettoyer rapidement.",
+      "mug": "Ces tasses s'accumulent...",
+      "sink": "Je n'ai rien à laver.",
+      "cables": "Ces câbles traînent.",
+      "water": "Un distributeur d'eau.",
+      "reception": "Le bureau d'accueil.",
+      "receptionist": "La réceptionniste.",
+      "desk": "Un bureau bien rangé.",
+      "meeting": "Une salle de réunion.",
+      "window": "Une belle vue.",
+      "lightbulb": "Une ampoule."
     }
   },
-  "tasks": {
-    "main_tasks": "Tâches principales",
-    "side_tasks": "Tâches annexes",
-    "completed": "Terminé",
-    "in_progress": "En cours",
-    "available": "Disponible",
-    "locked": "Verrouillé"
+  "chatter": {
+    "phrases": [
+      "Tu as reçu l'invite pour 9h30 ?",
+      "Il y a des croissants en salle de pause !",
+      "Le flux ascenseur est calme pour une fois.",
+      "On a une livraison de documents vers 10h.",
+      "J'ai un appel avec un client plus tard.",
+      "Tu as testé la salle de réunion ?",
+      "Ça sent le café tout neuf.",
+      "Tu as vu le match hier soir ?",
+      "Il fait beau aujourd'hui !",
+      "Tu as vu le nouveau projet ?",
+      "Le café est vraiment bon ce matin.",
+      "J'ai hâte d'être en week-end.",
+      "Cette réunion était interminable...",
+      "Tu as fini tes rapports ?",
+      "On devrait déjeuner ensemble !",
+      "L'imprimante est encore en panne ?",
+      "Bon courage pour la présentation !",
+      "Comment ça va aujourd'hui ?"
+    ],
+    "replies": [
+      "Ah oui !",
+      "Exactement !",
+      "Je vois...",
+      "Intéressant !",
+      "Bien sûr !",
+      "C'est vrai !"
+    ]
   },
-  "interactions": {
-    "plant": {
-      "examine": "Une belle plante verte qui a l'air un peu assoiffée.",
-      "water": "Vous arrosez délicatement la plante.",
-      "already_watered": "Cette plante a déjà été arrosée aujourd'hui."
+  "floors": {
+    "24": "Direction",
+    "23": "Finance",
+    "22": "IT",
+    "21": "Marketing",
+    "20": "Ressources Humaines"
+  },
+  "task_text": {
+    "M1": {
+      "title": "Brief du boss",
+      "description": "Aller voir le boss à la Direction.",
+      "done": "Vous avez reçu vos premières consignes."
     },
-    "papers": {
-      "examine": "Des papiers éparpillés sur le bureau.",
-      "organize": "Vous rangez soigneusement les documents.",
-      "already_organized": "Ces papiers sont déjà parfaitement classés."
+    "chat_with_jim": {
+      "title": "Aller voir Jim",
+      "description": "Rejoindre Jim au service IT.",
+      "done": "Vous avez parlé à Jim."
     },
-    "printer": {
-      "examine": "L'imprimante clignote avec un voyant d'erreur.",
-      "fix": "Vous redémarrez l'imprimante et changez le toner.",
-      "already_fixed": "L'imprimante fonctionne parfaitement."
+    "M3": {
+      "title": "Imprimante capricieuse",
+      "description": "Réparer l'imprimante de l'open-space.",
+      "done": "L'imprimante fonctionne à nouveau."
     },
-    "reception": {
-      "examine": "Le bureau de la réception avec le système de pointage.",
-      "check_in": "Vous pointez votre badge à l'accueil.",
-      "already_checked": "Vous avez déjà pointé ce matin."
+    "M4": {
+      "title": "Compte-rendu au boss",
+      "description": "Informer le boss que l'imprimante est OK.",
+      "done": "Le boss est informé."
     },
-    "elevator": {
-      "call": "Vous appelez l'ascenseur.",
-      "enter": "Vous entrez dans l'ascenseur.",
-      "select_floor": "Sélectionnez votre étage de destination.",
-      "doors_opening": "Les portes s'ouvrent...",
-      "doors_closing": "Les portes se ferment...",
-      "moving": "L'ascenseur se déplace..."
+    "M5": {
+      "title": "Imprimer des documents",
+      "description": "Imprimer les documents demandés par le boss",
+      "done": "Les documents ont été imprimés"
+    },
+    "M6": {
+      "title": "Remettre les documents au boss",
+      "description": "Apporter les documents imprimés au boss à la Direction.",
+      "done": "Le boss a reçu les documents."
+    },
+    "M7": {
+      "title": "Arroser la plante du boss",
+      "description": "Le boss vous demande de veiller à sa plante. Trouvez de l'eau et arrosez-la.",
+      "done": "La plante du boss est arrosée."
+    },
+    "water_plants": {
+      "title": "Prendre de l'eau",
+      "description": "Remplir une bouteille au distributeur.",
+      "done": "Vous avez de l'eau."
+    },
+    "S1": {
+      "title": "Main verte",
+      "description": "Arroser la plante de l'open-space.",
+      "done": "La plante paraît plus heureuse."
+    },
+    "S2": {
+      "title": "Papiers éparpillés",
+      "description": "Ramasser 3 piles de feuilles sur le plateau.",
+      "done": "Papiers ramassés."
+    },
+    "S3": {
+      "title": "Tri express",
+      "description": "Déposer les papiers à la corbeille rouge.",
+      "done": "Papiers triés."
+    },
+    "kelly_coffee_quest": {
+      "title": "Un café pour Kelly",
+      "description": "Servir un café à Kelly.",
+      "done": "Vous avez préparé un café pour Kelly."
+    },
+    "kelly_give_coffee": {
+      "title": "Apporter le café à Kelly",
+      "description": "Donner le café à Kelly.",
+      "done": "Kelly a reçu son café."
+    },
+    "S6": {
+      "title": "Badge perdu",
+      "description": "Retrouver le badge perdu à l'accueil.",
+      "done": "Badge récupéré."
+    },
+    "S6b": {
+      "title": "Remettre le badge",
+      "description": "Remettre le badge à la sécurité.",
+      "done": "Badge remis."
+    },
+    "S8": {
+      "title": "Respirer un peu",
+      "description": "Prendre 10 secondes à la baie vitrée.",
+      "done": "Un moment de détente."
+    },
+    "S17": {
+      "title": "Photocopies express",
+      "description": "Prendre le dossier à la reprographie.",
+      "done": "Dossier récupéré."
+    },
+    "S18": {
+      "title": "Livrer les copies",
+      "description": "Apporter les copies au boss.",
+      "done": "Le boss a reçu les copies."
     }
   },
+  "trophies": {
+    "main_verte": {
+      "name": "Main Verte",
+      "description": "Vous avez pris soin de la plante de direction."
+    },
+    "ranger_pro": {
+      "name": "Ranger Pro",
+      "description": "Vous avez remis de l'ordre dans les papiers."
+    },
+    "technicien_sauveur": {
+      "name": "Technicien Sauveur",
+      "description": "Vous avez ressuscité l'imprimante récalcitrante."
+    },
+    "ponctuel": {
+      "name": "Objet trouvé",
+      "description": "Vous avez rapporté le badge perdu à la sécurité."
+    },
+    "toujours_a_lecoute": {
+      "name": "Toujours à l'Écoute",
+      "description": "Vous avez parlé à au moins 3 collègues."
+    },
+    "employe_modele": {
+      "name": "Employé Modèle",
+      "description": "Vous avez terminé toutes les tâches principales."
+    },
+    "perfectionniste": {
+      "name": "Perfectionniste",
+      "description": "Vous avez terminé TOUTES les tâches disponibles."
+    },
+    "explorateur": {
+      "name": "Explorateur",
+      "description": "Vous avez visité tous les étages."
+    },
+    "rapide_comme_eclair": {
+      "name": "Rapide comme l'Éclair",
+      "description": "Vous avez terminé les tâches principales en moins de 10 minutes."
+    },
+    "sociable": {
+      "name": "Sociable",
+      "description": "Vous avez parlé à tous vos collègues."
+    },
+    "ascenseur_master": {
+      "name": "Maître Ascenseur",
+      "description": "Vous avez utilisé l'ascenseur plus de 20 fois."
+    },
+    "efficace": {
+      "name": "Efficace",
+      "description": "Vous avez terminé 3 tâches sans changer d'étage."
+    },
+    "derniere_minute": {
+      "name": "Dernière Minute",
+      "description": "Vous avez terminé une tâche dans les 2 dernières minutes."
+    },
+    "methodique": {
+      "name": "Méthodique",
+      "description": "Vous avez terminé les tâches dans l'ordre des étages."
+    },
+    "collegue_ideal": {
+      "name": "Collègue Idéal",
+      "description": "Vous avez aidé quelqu'un à chaque étage."
+    }
+  },
+  "credits": [
+    [
+      "CRÉDITS",
+      "title"
+    ],
+    [
+      "Équipe",
+      "h2"
+    ],
+    [
+      "Mouad M. - Loic D. - Tom W. - Auguste S. - Yohan L.",
+      "body"
+    ],
+    [
+      "",
+      "space"
+    ],
+    [
+      "Tech & Outils",
+      "h2"
+    ],
+    [
+      "Python, Pygame 2.6",
+      "body"
+    ],
+    [
+      "VS Code, Git/GitHub",
+      "body"
+    ],
+    [
+      "Police Pixellari par Zacchary Dempsey-Plante",
+      "body"
+    ],
+    [
+      "",
+      "space"
+    ],
+    [
+      "Musique & SFX",
+      "h2"
+    ],
+    [
+      "Lobby Time - Kevin MacLeod (CC BY 4.0)",
+      "body"
+    ],
+    [
+      "",
+      "space"
+    ],
+    [
+      "Remerciements",
+      "h2"
+    ],
+    [
+      "ESIEE / Friends / Playtesters",
+      "body"
+    ],
+    [
+      "La communauté Pygame",
+      "body"
+    ],
+    [
+      "© 2025 Office Day - Édition améliorée par Loic D.",
+      "body"
+    ]
+  ],
   "dialogues": {
     "boss_morning": [
       "Ah, bonjour ! Content de vous voir à l'heure.",
       "J'espère que vous passerez une bonne journée.",
       "N'hésitez pas si vous avez des questions."
     ],
-    "alex_morning": [
-      "Salut ! Tu as vu l'état de l'imprimante ?",
-      "Elle fait encore des siennes ce matin.",
-      "Si tu pouvais y jeter un œil, ce serait génial."
-    ],
     "boss_reed": [
       "Bonjour. On a une matinée chargée.",
       "Passe voir Jim au service IT, il a besoin d'aide."
-    ],
-    "alex": [
-      "Parfait que tu sois là. L'imprimante est encore bloquée...",
-      "Tu peux t'en occuper ?"
-    ],
-    "kelly_morning": [
-      "Bonjour ! Belle journée n'est-ce pas ?",
-      "J'adore cette vue depuis le service Marketing.",
-      "Ça donne envie de bien travailler."
-    ],
-    "guard_morning": [
-      "Bonjour ! N'oubliez pas de pointer à l'accueil.",
-      "C'est important pour la sécurité du bâtiment.",
-      "Bonne journée !"
-    ],
-    "dwight": [
-      "Salut ! As-tu changé ton mot de passe récemment ?",
-      "J'ai installé 3 nouveaux pare-feu cette semaine !",
-      "Jim ne comprend rien à la sécurité...",
-      "Tu sais, un hacker pourrait infiltrer notre réseau en 2 minutes !",
-      "J'ai créé un système d'alarme pour détecter les intrusions."
     ],
     "boss_reed_after_M1": [
       "Passe voir Jim au service IT.",
@@ -116,14 +381,44 @@
       "Parfait, merci pour les documents.",
       "J'aurais besoin que tu veilles sur les plantes de mon bureau maintenant."
     ],
+    "jim": [
+      "Salut ! Ton ordinateur plante encore ?",
+      "J'ai réparé 5 imprimantes cette semaine...",
+      "Dwight pense qu'il peut pirater le système de sécurité...",
+      "Tu sais, l'informatique, c'est 90% de patience et 10% de compétence !",
+      "Oscar et moi, on a créé un nouveau script pour automatiser les sauvegardes."
+    ],
     "jim_offer_M3": [
       "Salut ! L'imprimante n'a plus de toner et bloque tout.",
       "Tu peux t'en occuper ?"
     ],
-    "kelly_coffee": [
-      "Merci pour le café ☕.",
-      "On dirait qu'il y a plus de vols ce matin...",
-      "Ou c'est moi ?"
+    "jim_after_M3": [
+      "Nickel, la compta te remercie."
+    ],
+    "kelly_morning": [
+      "Bonjour ! Belle journée n'est-ce pas ?",
+      "J'adore cette vue depuis le service Marketing.",
+      "Ça donne envie de bien travailler."
+    ],
+    "kelly_offer_coffee": [
+      "Oh, salut ! Tu pourrais me rendre un service ?",
+      "J'aurais bien besoin d'un café pour démarrer la journée..."
+    ],
+    "kelly_wait_coffee": [
+      "Tu as pu trouver un café ? J'en aurais bien besoin !"
+    ],
+    "kelly_receive_coffee": [
+      "Merci beaucoup pour le café !",
+      "Bonne journée à toi !"
+    ],
+    "guard_morning": [
+      "Bonjour ! N'oubliez pas de pointer à l'accueil.",
+      "C'est important pour la sécurité du bâtiment.",
+      "Bonne journée !"
+    ],
+    "guard_offer_badge": [
+      "Quelqu'un a perdu son badge à l'accueil.",
+      "Si tu le trouves, ramène-le moi."
     ],
     "guard_badge": [
       "Merci d'avoir ramené ce badge.",
@@ -137,46 +432,12 @@
       "Le boss a l'air de bonne humeur aujourd'hui.",
       "C'est le moment de lui demander des congés."
     ],
-    "boss_m5": [
-      "La salle doit être prête pour 9h30.",
-      "Tu peux y jeter un œil ?"
-    ],
-    "alex_copies": [
-      "La repro a tourné, récupère le dossier s'il te plaît."
-    ],
-    "maya_mugs": [
-      "Ces tasses s'accumulent... Merci !"
-    ],
-    "office_smalltalk_1": [
-      "La machine à café a enfin été réparée.",
-      "On va pouvoir survivre à la matinée."
-    ],
-    "office_smalltalk_2": [
-      "Réu à 9h30, on vise large.",
-      "Pas une minute de retard."
-    ],
-    "kelly_offer_coffee": [
-      "Oh, salut ! Tu pourrais me rendre un service ?",
-      "J'aurais bien besoin d'un café pour démarrer la journée..."
-    ],
-    "kelly_wait_coffee": [
-      "Tu as pu trouver un café ? J'en aurais bien besoin !"
-    ],
-    "kelly_receive_coffee": [
-      "Merci beaucoup pour le café !",
-      "Bonne journée à toi !"
-    ],
-    "jim": [
-      "Salut ! Ton ordinateur plante encore ?",
-      "J'ai réparé 5 imprimantes cette semaine...",
-      "Dwight pense qu'il peut pirater le système de sécurité...",
-      "Tu sais, l'informatique, c'est 90% de patience et 10% de compétence !",
-      "Oscar et moi, on a créé un nouveau script pour automatiser les sauvegardes."
-    ],
-    "ryan": [
-      "Salut ! Ryan Howard, service IT.",
-      "Je m'occupe de tout ce qui est technologique ici.",
-      "Les ordinateurs, c'est mon truc !"
+    "dwight": [
+      "Salut ! As-tu changé ton mot de passe récemment ?",
+      "J'ai installé 3 nouveaux pare-feu cette semaine !",
+      "Jim ne comprend rien à la sécurité...",
+      "Tu sais, un hacker pourrait infiltrer notre réseau en 2 minutes !",
+      "J'ai créé un système d'alarme pour détecter les intrusions."
     ],
     "angela": [
       "Bonjour ! Tu as besoin d'aide avec tes factures ?",
@@ -206,18 +467,6 @@
       "J'ai organisé une formation sur la gestion du stress la semaine prochaine.",
       "Parfois j'ai l'impression d'être la psychologue de tout le monde ici !"
     ],
-    "michael": [
-      "Salut ! Michael Scott, manager régional.",
-      "Je dirige cette équipe avec passion et humour !",
-      "C'est moi le boss ici, et j'adore ça !"
-    ],
-    "kelly": [
-      "Salut ! Tu as vu notre nouvelle campagne ?",
-      "Kevin et moi, on a créé un super concept !",
-      "J'ai posté 15 stories sur Instagram aujourd'hui...",
-      "Tu sais, le marketing, c'est 50% créativité et 50% café !",
-      "Meredith organise un événement la semaine prochaine, ça va être génial !"
-    ],
     "meredith": [
       "Salut ! Tu viens à notre événement vendredi ?",
       "J'ai organisé 3 réunions cette semaine...",
@@ -245,27 +494,6 @@
       "J'ai encore 3 rapports à taper avant ce soir...",
       "Tu as vu la nouvelle machine à café ? Elle est géniale !",
       "Parfois j'ai l'impression d'être la seule à faire tourner ce bureau !"
-    ],
-    "jim_after_M3": [
-      "Nickel, la compta te remercie."
-    ],
-    "guard_offer_badge": [
-      "Quelqu'un a perdu son badge à l'accueil.",
-      "Si tu le trouves, ramène-le moi."
     ]
-  },
-  "notifications": {
-    "task_completed": "Tâche terminée !",
-    "task_available": "Nouvelle tâche disponible",
-    "trophy_earned": "Trophée obtenu !",
-    "elevator_arrived": "Ascenseur arrivé",
-    "time_warning": "La matinée touche à sa fin..."
-  },
-  "floors": {
-    "20": "Ressources Humaines",
-    "21": "Marketing",
-    "22": "IT",
-    "23": "Finance",
-    "24": "Direction"
   }
 }

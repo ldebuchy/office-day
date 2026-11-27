@@ -18,11 +18,11 @@ from src.core.ambient_sounds import AmbientSoundManager
 from src.core.assets import asset_manager
 from src.core.camera import Camera
 from src.core.event_bus import NPC_BUBBLE, event_bus
+from src.core.i18n import lines, t
 from src.core.scene_manager import Scene
-from src.core.utils import load_json_safe
 from src.scenes.gameplay_interactions import InteractionController
 from src.scenes.world_renderer import WorldRenderer
-from src.settings import DATA_PATH, WIDTH
+from src.settings import WIDTH
 from src.ui.overlay import HUD, NotificationManager
 from src.ui.speech_bubbles import SpeechBubbleManager
 from src.world.geometry import INTERACT_REACH, camera_max_y, camera_target_for_floor, is_near_elevator
@@ -35,8 +35,6 @@ logger = logging.getLogger(__name__)
 END_BANNER_DURATION = 2.0
 END_FADE_DURATION = 1.2
 
-# Verbe affiché dans l'indice « E : ... » selon le type d'objet
-ACTION_VERBS = {"plant": "Arroser", "papers": "Ranger", "printer": "Utiliser", "reception": "Utiliser"}
 
 
 class GameplayScene(Scene):
@@ -61,7 +59,6 @@ class GameplayScene(Scene):
         self.player = None
         self.npcs = {}
         self.flags = set()
-        self.strings = {}
         self._subscriptions = []
         self._ending_elapsed: Optional[float] = None  # None tant que la matinée n'est pas finie
 
@@ -87,7 +84,6 @@ class GameplayScene(Scene):
         self.building, self.task_manager = world.building, world.task_manager
         self.player, self.npcs = world.player, world.npcs
         self.npc_movement.setup(self.npcs, floor_width=WIDTH)
-        self.strings = load_json_safe(DATA_PATH / "strings_fr.json") or {}
 
         self.flags.clear()
         self.elevator_trips = 0
@@ -151,9 +147,9 @@ class GameplayScene(Scene):
     def _on_npc_bubble(self, payload: dict) -> None:
         """Bulle d'ambiance programmée dans timeline.json."""
         npc = self.npcs.get(payload.get("npc"))
-        if npc:
-            self.speech_bubbles.speak_from_dict(self.strings, ["dialogues", payload.get("bubble")], npc,
-                                                color=(200, 200, 255))
+        text = lines(f"dialogues.{payload.get('bubble')}")
+        if npc and text:
+            self.speech_bubbles.add_bubble(text, npc, color=(200, 200, 255))
 
     # ------------------------------------------------------------------ entrées
     def handle_event(self, event):
@@ -197,7 +193,7 @@ class GameplayScene(Scene):
         if obj:
             self.interactions.use_object(obj)
             return
-        self.notification_manager.add_notification("Rien à faire ici.", 2.0)
+        self.notification_manager.add_notification(t("notify.nothing_here"), 2.0)
 
     # ------------------------------------------------------------------ ascenseur
     def _toggle_elevator(self) -> None:
@@ -228,7 +224,7 @@ class GameplayScene(Scene):
 
     # ------------------------------------------------------------------ appelés par InteractionController
     def on_task_completed(self, task) -> None:
-        self.notification_manager.add_notification(f"Tâche terminée : {task.title}", 3.0)
+        self.notification_manager.add_notification(t("notify.task_done", title=task.title), 3.0)
         time_str = self.game_clock.get_time_str() if self.game_clock else ""
         self.task_completion_log.append((task.id, self.player.current_floor, time_str))
 
@@ -312,8 +308,7 @@ class GameplayScene(Scene):
             self.hud.draw_clock(screen, self.game_clock.get_time_str(), self.game_clock.get_progress())
         statuses = {task_id: self.task_manager.get_task_status(task_id) for task_id in self.task_manager.tasks}
         self.hud.draw_tasks(screen, self.task_manager.get_available_tasks(), statuses)
-        floor = self.building.get_floor(self.player.current_floor)
-        self.hud.draw_floor_indicator(screen, self.player.current_floor, floor.name if floor else "")
+        self.hud.draw_floor_indicator(screen, self.player.current_floor, t(f"floors.{self.player.current_floor}"))
 
         self._update_interaction_hint()
         self.hud.draw_interaction_hint(screen)
@@ -324,21 +319,21 @@ class GameplayScene(Scene):
         npc = self._nearby_npc()
         obj = self._nearby_object() if not npc else None
         if npc:
-            self.hud.show_interaction_hint(f"E : Parler à {npc.name}")
+            self.hud.show_interaction_hint(t("hint.talk", name=npc.name))
         elif obj:
-            kind = obj.get("kind", "objet")
-            self.hud.show_interaction_hint(f"E : {ACTION_VERBS.get(kind, 'Examiner')} {kind}")
+            kind_hint = lines(f"hint.object.{obj.get('kind')}")
+            self.hud.show_interaction_hint(kind_hint if isinstance(kind_hint, str) else t("hint.object_default"))
         elif self.player.in_elevator:
-            self.hud.show_interaction_hint("^/v : Changer d'étage | C : Sortir")
+            self.hud.show_interaction_hint(t("hint.elevator_ride"))
         elif is_near_elevator(self.player.x):
-            self.hud.show_interaction_hint("C : Entrer dans l'ascenseur")
+            self.hud.show_interaction_hint(t("hint.elevator_enter"))
         else:
             self.hud.hide_interaction_hint()
 
     def _draw_ending(self, screen) -> None:
         """Bandeau « Fin de la matinée ! » puis fondu au noir."""
         width, height = screen.get_size()
-        text = asset_manager.get_font("title_font").render("Fin de la matinée !", True, (255, 255, 255))
+        text = asset_manager.get_font("title_font").render(t("ui.ending"), True, (255, 255, 255))
         banner = pygame.Surface((width, text.get_height() + 40), pygame.SRCALPHA)
         banner.fill((0, 0, 0, 170))
         screen.blit(banner, (0, (height - banner.get_height()) // 2))

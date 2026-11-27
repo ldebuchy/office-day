@@ -8,8 +8,6 @@ Ces tests ne chargent pas pygame : ils lisent seulement les JSON.
 import json
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "src" / "data"
 ASSETS = ROOT / "assets"
@@ -136,9 +134,31 @@ def test_trophy_task_ids_exist():
     assert unknown == []
 
 
-@pytest.mark.xfail(reason="traduction anglaise complétée en phase 5", strict=False)
 def test_translations_have_same_keys():
     fr = _flatten_keys(_load("strings_fr.json"))
     en = _flatten_keys(_load("strings_en.json"))
     assert sorted(fr - en) == [], "clés présentes en FR mais absentes en EN"
     assert sorted(en - fr) == [], "clés présentes en EN mais absentes en FR"
+
+
+def _dialogue_keys_referenced() -> set[str]:
+    keys = set()
+    for obj in _floor_objects():
+        props = obj.get("props", {})
+        keys |= {props[k] for k in ("dialogue_key", "offer_dialogue", "wait_dialogue") if props.get(k)}
+        keys |= {step["key"] for step in props.get("progress_dialogues", [])}
+    keys |= {t["done_dialogue"] for t in _all_tasks() if t.get("done_dialogue")}
+    keys |= {e["bubble"] for e in _load("timeline.json")["events"] if "bubble" in e}
+    return keys
+
+
+def test_referenced_dialogues_exist():
+    dialogues = _load("strings_fr.json")["dialogues"]
+    assert sorted(_dialogue_keys_referenced() - set(dialogues)) == []
+
+
+def test_every_task_trophy_and_floor_has_text():
+    strings = _load("strings_fr.json")
+    assert sorted({t["id"] for t in _all_tasks()} - set(strings["task_text"])) == []
+    assert sorted({t["id"] for t in _load("trophies.json")["trophies"]} - set(strings["trophies"])) == []
+    assert sorted(set(_load("floors.json")["floors"]) - set(strings["floors"])) == []

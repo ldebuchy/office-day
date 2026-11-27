@@ -4,6 +4,7 @@ Interactions du joueur avec les PNJ et les objets des étages.
 Toute la logique de quête est pilotée par les données :
 - tasks.json : cible (npc_id / interactable_id), action, drapeaux, done_dialogue
 - floors.json (props des PNJ) : dialogue_key, offers, offer_dialogue, wait_dialogue, progress_dialogues
+- strings_<langue>.json : répliques (dialogues.*), pensées du joueur (interact.*)
 
 Ce module ne connaît pas le rendu : il agit sur le TaskManager, les drapeaux
 de la partie, les bulles et les notifications de la scène.
@@ -13,6 +14,7 @@ import logging
 import random
 from typing import TYPE_CHECKING, Optional
 
+from src.core.i18n import lines, t
 from src.world.tasks import Task
 
 if TYPE_CHECKING:
@@ -25,41 +27,16 @@ POSITIVE_COLOR = (200, 255, 200)
 NEUTRAL_COLOR = (220, 220, 220)
 MISSING_COLOR = (255, 200, 200)
 
-# Retour visuel et sonore quand une tâche liée à un objet est terminée : (bulle, couleur, son)
+# Couleur et son quand une tâche liée à un objet est terminée ; le texte vient de interact.feedback.<kind>
 KIND_FEEDBACK = {
-    "plant": ("*glou glou*", (100, 255, 100), "water_plant"),
-    "papers": ("Tout bien rangé !", (255, 255, 100), "paper_pickup"),
-    "printer": ("*vrrrr* Ça marche !", (100, 200, 255), "printer_sound"),
-    "coffee": ("Mmmh, ça sent bon !", (210, 160, 110), "coffee_sip"),
-    "water": ("De l'eau fraîche.", (100, 255, 100), "water_plant"),
-    "pickup": ("Badge en poche !", (255, 200, 100), None),
-    "trash": ("Débarrassé !", POSITIVE_COLOR, "paper_pickup"),
-    "copier": ("Les copies sont prêtes.", (100, 200, 255), "printer_sound"),
-}
-
-# Ce que pense le joueur d'un objet quand aucune tâche n'y est disponible
-KIND_HINTS = {
-    "plant": "Je devrais d'abord trouver de l'eau.",
-    "trash": "Je n'ai rien à déposer.",
-    "printer": "C'est une imprimante.",
-    "coffee": "Pas le moment.",
-    "papers": "On me demandera peut-être de les trier.",
-    "pickup": "Pas maintenant.",
-    "supply": "Je devrais voir si quelqu'un a demandé quelque chose.",
-    "stapler": "Il me faut des agrafes.",
-    "copier": "On m'a demandé un dossier ?",
-    "vents": "Juste un coup d'œil.",
-    "whiteboard": "Je peux le nettoyer rapidement.",
-    "mug": "Ces tasses s'accumulent...",
-    "sink": "Je n'ai rien à laver.",
-    "cables": "Ces câbles traînent.",
-    "water": "Un distributeur d'eau.",
-    "reception": "Le bureau d'accueil.",
-    "receptionist": "La réceptionniste.",
-    "desk": "Un bureau bien rangé.",
-    "meeting": "Une salle de réunion.",
-    "window": "Une belle vue.",
-    "lightbulb": "Une ampoule.",
+    "plant": ((100, 255, 100), "water_plant"),
+    "papers": ((255, 255, 100), "paper_pickup"),
+    "printer": ((100, 200, 255), "printer_sound"),
+    "coffee": ((210, 160, 110), "coffee_sip"),
+    "water": ((100, 255, 100), "water_plant"),
+    "pickup": ((255, 200, 100), None),
+    "trash": (POSITIVE_COLOR, "paper_pickup"),
+    "copier": ((100, 200, 255), "printer_sound"),
 }
 
 # Dialogues affichés en séquence (tous les segments) plutôt qu'une réplique au hasard
@@ -85,12 +62,12 @@ class InteractionController:
 
     def _say_key(self, key: str, speaker, color=NPC_COLOR) -> bool:
         """Fait dire au PNJ le dialogue `key` de strings_*.json. Retourne False si la clé n'existe pas."""
-        lines = self.scene.strings.get("dialogues", {}).get(key)
-        if not lines:
+        text = lines(f"dialogues.{key}") if key else None
+        if not text:
             return False
-        if isinstance(lines, list) and not any(marker in key for marker in SEQUENTIAL_MARKERS):
-            lines = random.choice(lines)
-        self._bubble(lines, speaker, color=color)
+        if isinstance(text, list) and not any(marker in key for marker in SEQUENTIAL_MARKERS):
+            text = random.choice(text)
+        self._bubble(text, speaker, color=color)
         return True
 
     # --- tâches ---
@@ -118,7 +95,7 @@ class InteractionController:
         if task and not self._missing_flag(task) and self._complete(task):
             key = task.done_dialogue or props.get("dialogue_key", "")
             if not self._say_key(key, npc, POSITIVE_COLOR):
-                self._bubble(task.completion_message or "Parfait.", npc, color=POSITIVE_COLOR)
+                self._bubble(task.completion_message, npc, color=POSITIVE_COLOR)
             return
 
         # 2) Le PNJ propose ses quêtes la première fois
@@ -142,7 +119,7 @@ class InteractionController:
 
         # 5) Réplique habituelle du personnage
         if not self._say_key(props.get("dialogue_key", ""), npc):
-            self._bubble(random.choice(self.scene.speech_bubbles.random_phrases), npc, 3.0)
+            self._bubble(random.choice(lines("chatter.phrases")), npc, 3.0)
 
     # --- objets ---
     def use_object(self, obj: dict) -> None:
@@ -151,29 +128,30 @@ class InteractionController:
 
         task = self.tasks.get_task_for_interactable(obj.get("id", ""))
         if not task:
-            hint = KIND_HINTS.get(kind)
-            if hint:
+            hint = lines(f"interact.hint.{kind}")
+            if isinstance(hint, str):
                 self._bubble(hint, player, 1.8, NEUTRAL_COLOR)
             return
 
         if self._missing_flag(task):
-            self._bubble("Il me manque quelque chose...", player, 1.8, MISSING_COLOR)
+            self._bubble(t("interact.missing"), player, 1.8, MISSING_COLOR)
             return
 
         if task.action == "collect_multi":
             self.tasks.register_collect(task.id, obj["id"])
             if not self.tasks.is_collect_goal_reached(task.id):
-                self._bubble("Encore quelques-uns...", player, 1.6, (220, 220, 255))
+                self._bubble(t("interact.collect_more"), player, 1.6, (220, 220, 255))
                 return
 
         if not self._complete(task):
             return
 
         if task.action == "linger":
-            self._bubble("Un moment de détente...", player, float(task.linger_seconds or 5), (150, 200, 255))
+            self._bubble(t("interact.linger"), player, float(task.linger_seconds or 5), (150, 200, 255))
             return
 
-        text, color, sound = KIND_FEEDBACK.get(kind, (task.completion_message or "C'est fait.", POSITIVE_COLOR, None))
-        self._bubble(text, player, 2.0, color)
+        color, sound = KIND_FEEDBACK.get(kind, (POSITIVE_COLOR, None))
+        feedback = lines(f"interact.feedback.{kind}")
+        self._bubble(feedback if isinstance(feedback, str) else task.completion_message, player, 2.0, color)
         if sound:
             self.scene.play_sound(sound)

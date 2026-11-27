@@ -8,8 +8,10 @@ from typing import Optional
 
 import pygame
 
+from src.core import user_settings
 from src.core.assets import asset_manager
 from src.core.audio_manager import AudioManager
+from src.core.i18n import set_language
 from src.core.scene_manager import SceneManager
 from src.core.timeline import TimelineController
 from src.core.timer import GameClock
@@ -44,6 +46,7 @@ class Game:
             self.screen = pygame.display.set_mode(WINDOW_SIZE)
             pygame.display.set_caption(GAME_TITLE)
 
+            set_language(user_settings.load().get("language", "fr"))
             if not asset_manager.load_manifest():
                 logger.warning("Could not load asset manifest, using placeholders")
             self.timeline.load()
@@ -67,6 +70,7 @@ class Game:
 
     def _register_scenes(self) -> None:
         # Import tardif : les scènes importent pygame.font, qui exige pygame.init()
+        from src.scenes.credits import CreditsScene
         from src.scenes.gameplay import GameplayScene
         from src.scenes.menu import MenuScene
         from src.scenes.pause import PauseScene
@@ -76,6 +80,7 @@ class Game:
         self.scene_manager.register_scene("gameplay", GameplayScene)
         self.scene_manager.register_scene("pause", PauseScene)
         self.scene_manager.register_scene("summary", SummaryScene)
+        self.scene_manager.register_scene("credits", CreditsScene)
 
     def run(self) -> None:
         """Lance la boucle principale du jeu."""

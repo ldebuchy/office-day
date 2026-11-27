@@ -1,188 +1,136 @@
 {
-  "description": "English localization strings",
+  "description": "Game text in English",
   "ui": {
-    "game_title": "Office Day",
+    "language_name": "English",
     "menu": {
       "play": "Play",
-      "options": "Options",
+      "language": "Language: {name}",
       "credits": "Credits",
       "quit": "Quit"
-    },
-    "hud": {
-      "time": "Time",
-      "tasks": "Tasks",
-      "floor": "Floor",
-      "interact": "E: Interact",
-      "elevator": "↑↓: Elevator"
     },
     "pause": {
       "title": "Pause",
       "resume": "Resume",
-      "menu": "Main Menu",
-      "quit": "Quit"
+      "menu": "Main menu",
+      "quit": "Quit",
+      "hint_resume": "Esc/P: Resume",
+      "hint_menu_quit": "M: Menu  |  Q: Quit"
+    },
+    "hud": {
+      "floor": "Floor {number} - {name}",
+      "tasks_title": "Tasks",
+      "main_tasks": "Main",
+      "side_tasks": "Side"
     },
     "summary": {
-      "title": "Your Day Summary",
-      "time_elapsed": "Time Elapsed",
-      "tasks_completed": "Tasks Completed",
-      "total_points": "Total Points",
-      "trophies_earned": "Trophies Earned",
+      "title": "Your morning at a glance",
+      "intro_1": "It's {time}, the morning is over.",
+      "intro_2": "Here is how your day started.",
+      "thanks": "Thanks for playing!",
+      "stats_title": "Statistics",
+      "stat_completed": "Tasks completed: {value}",
+      "stat_points": "Points earned: {value}",
+      "stat_main": "Main tasks: {value}",
+      "stat_side": "Side tasks: {value}",
+      "stat_progress": "Overall progress: {value}%",
+      "trophies_title": "Trophies earned ({count})",
+      "no_trophy": "No trophy this time.",
       "continue": "Continue"
+    },
+    "credits": {
+      "back": "Back"
+    },
+    "ending": "The morning is over!"
+  },
+  "hint": {
+    "talk": "E: Talk to {name}",
+    "object_default": "E: Examine",
+    "object": {
+      "plant": "E: Water the plant",
+      "papers": "E: Tidy the papers",
+      "printer": "E: Use the printer",
+      "reception": "E: Use the front desk terminal",
+      "coffee": "E: Use the coffee machine",
+      "water": "E: Use the water cooler",
+      "copier": "E: Use the copier",
+      "trash": "E: Use the bin",
+      "pickup": "E: Pick up",
+      "window": "E: Look out the window"
+    },
+    "elevator_ride": "^/v: Change floor | C: Exit",
+    "elevator_enter": "C: Enter the elevator"
+  },
+  "notify": {
+    "nothing_here": "Nothing to do here.",
+    "task_done": "Task completed: {title}"
+  },
+  "interact": {
+    "missing": "I'm missing something...",
+    "collect_more": "A few more to go...",
+    "linger": "A moment of calm...",
+    "feedback": {
+      "plant": "*glug glug*",
+      "papers": "All tidied up!",
+      "printer": "*whirrr* It works!",
+      "coffee": "Mmm, smells good!",
+      "water": "Fresh water.",
+      "pickup": "Badge in my pocket!",
+      "trash": "Done with that!",
+      "copier": "The copies are ready."
+    },
+    "hint": {
+      "plant": "I should find some water first.",
+      "trash": "I have nothing to throw away.",
+      "printer": "It's a printer.",
+      "coffee": "Not now.",
+      "papers": "Someone might ask me to sort them.",
+      "pickup": "Not now.",
+      "supply": "I should check if anyone asked for something.",
+      "stapler": "I need staples.",
+      "copier": "Did someone ask me for a file?",
+      "vents": "Just a quick look.",
+      "whiteboard": "I could clean it quickly.",
+      "mug": "These mugs keep piling up...",
+      "sink": "I have nothing to wash.",
+      "cables": "These cables are a mess.",
+      "water": "A water cooler.",
+      "reception": "The front desk.",
+      "receptionist": "The receptionist.",
+      "desk": "A tidy desk.",
+      "meeting": "A meeting room.",
+      "window": "A nice view.",
+      "lightbulb": "A light bulb."
     }
   },
-  "tasks": {
-    "main_tasks": "Main Tasks",
-    "side_tasks": "Side Tasks",
-    "completed": "Completed",
-    "in_progress": "In Progress",
-    "available": "Available",
-    "locked": "Locked"
-  },
-  "interactions": {
-    "plant": {
-      "examine": "A beautiful green plant that looks a bit thirsty.",
-      "water": "You gently water the plant.",
-      "already_watered": "This plant has already been watered today."
-    },
-    "papers": {
-      "examine": "Papers scattered on the desk.",
-      "organize": "You carefully organize the documents.",
-      "already_organized": "These papers are already perfectly organized."
-    },
-    "printer": {
-      "examine": "The printer is blinking with an error light.",
-      "fix": "You restart the printer and change the toner.",
-      "already_fixed": "The printer is working perfectly."
-    },
-    "reception": {
-      "examine": "The reception desk with the time clock system.",
-      "check_in": "You clock in with your badge.",
-      "already_checked": "You've already clocked in this morning."
-    },
-    "elevator": {
-      "call": "You call the elevator.",
-      "enter": "You enter the elevator.",
-      "select_floor": "Select your destination floor.",
-      "doors_opening": "Doors opening...",
-      "doors_closing": "Doors closing...",
-      "moving": "Elevator moving..."
-    }
-  },
-  "dialogues": {
-    "boss_morning": [
-      "Ah, good morning! Good to see you on time.",
-      "I hope you'll have a great day.",
-      "Don't hesitate if you have any questions."
+  "chatter": {
+    "phrases": [
+      "Did you get the 9:30 invite?",
+      "There are croissants in the break room!",
+      "The elevator is quiet for once.",
+      "We have a document delivery around 10.",
+      "I have a client call later.",
+      "Have you tried the meeting room?",
+      "Smells like fresh coffee.",
+      "Did you watch the game last night?",
+      "Nice weather today!",
+      "Have you seen the new project?",
+      "The coffee is really good this morning.",
+      "I can't wait for the weekend.",
+      "That meeting went on forever...",
+      "Did you finish your reports?",
+      "We should have lunch together!",
+      "Is the printer broken again?",
+      "Good luck with the presentation!",
+      "How are you doing today?"
     ],
-    "alex_morning": [
-      "Hey! Did you see the state of the printer?",
-      "It's acting up again this morning.",
-      "If you could take a look, that would be great."
-    ],
-    "maya_morning": [
-      "Good morning! Beautiful day isn't it?",
-      "I love this view from the upper floors.",
-      "Makes you want to work well."
-    ],
-    "guard_morning": [
-      "Good morning! Don't forget to clock in at reception.",
-      "It's important for building security.",
-      "Have a good day!"
-    ],
-    "jim": [
-      "Hey! Is your computer crashing again?",
-      "I've fixed 5 printers this week...",
-      "Dwight thinks he can hack the security system...",
-      "You know, IT is 90% patience and 10% skill!",
-      "Oscar and I created a new script to automate backups."
-    ],
-    "dwight": [
-      "Hey! Have you changed your password recently?",
-      "I've installed 3 new firewalls this week!",
-      "Jim doesn't understand anything about security...",
-      "You know, a hacker could infiltrate our network in 2 minutes!",
-      "I've created an alarm system to detect intrusions."
-    ],
-    "ryan": [
-      "Hey! Ryan Howard, IT department.",
-      "I handle everything technological here.",
-      "Computers are my thing!"
-    ],
-    "angela": [
-      "Hello! Need help with your invoices?",
-      "I've spent all morning on these Excel spreadsheets...",
-      "Creed made another mistake in his calculations!",
-      "This quarter's budgets are a disaster...",
-      "You know, accounting is like a puzzle. Everything has to fit perfectly."
-    ],
-    "kevin": [
-      "Hey! Want to see my latest charts?",
-      "I analyzed last month's sales data...",
-      "Kelly always asks me to check her numbers!",
-      "You know, data is like cookies... the more you have, the better!",
-      "Meredith and I are preparing a market study for the new product."
-    ],
-    "oscar": [
-      "Hey! Want to see my latest code?",
-      "I spent the night debugging this application...",
-      "Jim and I are working on a new project together.",
-      "You know, programming is like writing poetry... but more logical!",
-      "Dwight broke the database again with his 'improvements'..."
-    ],
-    "phyllis": [
-      "Hey! Looking for a new position?",
-      "I still have 5 CVs to review...",
-      "You know, recruiting is like shopping... but for skills!",
-      "I've organized a stress management training next week.",
-      "Sometimes I feel like I'm everyone's psychologist here!"
-    ],
-    "michael": [
-      "Hey! Michael Scott, regional manager.",
-      "I lead this team with passion and humor!",
-      "I'm the boss here, and I love it!"
-    ],
-    "kelly": [
-      "Hey! Did you see our new campaign?",
-      "Kevin and I created an awesome concept!",
-      "I posted 15 stories on Instagram today...",
-      "You know, marketing is 50% creativity and 50% coffee!",
-      "Meredith is organizing an event next week, it's going to be great!"
-    ],
-    "meredith": [
-      "Hey! Are you coming to our event on Friday?",
-      "I've organized 3 meetings this week...",
-      "Kevin and I are working on a new project!",
-      "You know, organizing events is like conducting an orchestra!",
-      "Kelly changed our flyer design again at the last minute..."
-    ],
-    "creed": [
-      "Hey! Want to see my latest calculations?",
-      "Angela always makes me redo my reports...",
-      "I found a bug in the accounting system!",
-      "You know, I've worked in 47 different companies...",
-      "Numbers are like music. You need rhythm!"
-    ],
-    "toby": [
-      "Hey! Looking for budget information?",
-      "I still have files to organize...",
-      "Angela and I always argue about allocations...",
-      "You know, managing other people's money is a big responsibility.",
-      "I feel like nobody understands the importance of accounting!"
-    ],
-    "erin": [
-      "Hey! Looking for something?",
-      "The boss is in a meeting, but I can help you!",
-      "I still have 3 reports to type before tonight...",
-      "Have you seen the new coffee machine? It's amazing!",
-      "Sometimes I feel like I'm the only one keeping this office running!"
+    "replies": [
+      "Oh yes!",
+      "Exactly!",
+      "I see...",
+      "Interesting!",
+      "Of course!",
+      "So true!"
     ]
-  },
-  "notifications": {
-    "task_completed": "Task Completed!",
-    "task_available": "New Task Available",
-    "trophy_earned": "Trophy Earned!",
-    "elevator_arrived": "Elevator Arrived",
-    "time_warning": "The morning is almost over..."
   },
   "floors": {
     "20": "Human Resources",
@@ -190,5 +138,362 @@
     "22": "IT",
     "23": "Finance",
     "24": "Management"
+  },
+  "task_text": {
+    "M1": {
+      "title": "Boss briefing",
+      "description": "Go see the boss in Management.",
+      "done": "You got your first instructions."
+    },
+    "chat_with_jim": {
+      "title": "Go see Jim",
+      "description": "Meet Jim in the IT department.",
+      "done": "You talked to Jim."
+    },
+    "M3": {
+      "title": "Grumpy printer",
+      "description": "Fix the open-space printer.",
+      "done": "The printer works again."
+    },
+    "M4": {
+      "title": "Report to the boss",
+      "description": "Tell the boss the printer is fixed.",
+      "done": "The boss has been told."
+    },
+    "M5": {
+      "title": "Print documents",
+      "description": "Print the documents the boss asked for",
+      "done": "The documents are printed"
+    },
+    "M6": {
+      "title": "Give the boss the documents",
+      "description": "Bring the printed documents to the boss.",
+      "done": "The boss has the documents."
+    },
+    "M7": {
+      "title": "Water the boss's plant",
+      "description": "The boss asks you to look after the plant. Find some water and water it.",
+      "done": "The boss's plant is watered."
+    },
+    "water_plants": {
+      "title": "Get some water",
+      "description": "Fill a bottle at the water cooler.",
+      "done": "You have water."
+    },
+    "S1": {
+      "title": "Green thumb",
+      "description": "Water the open-space plant.",
+      "done": "The plant looks happier."
+    },
+    "S2": {
+      "title": "Scattered papers",
+      "description": "Pick up 3 stacks of paper on the floor.",
+      "done": "Papers picked up."
+    },
+    "S3": {
+      "title": "Quick sort",
+      "description": "Drop the papers in the red bin.",
+      "done": "Papers sorted."
+    },
+    "kelly_coffee_quest": {
+      "title": "A coffee for Kelly",
+      "description": "Make Kelly a coffee.",
+      "done": "You made a coffee for Kelly."
+    },
+    "kelly_give_coffee": {
+      "title": "Bring Kelly her coffee",
+      "description": "Give Kelly the coffee.",
+      "done": "Kelly got her coffee."
+    },
+    "S6": {
+      "title": "Lost badge",
+      "description": "Find the badge lost at the front desk.",
+      "done": "Badge found."
+    },
+    "S6b": {
+      "title": "Return the badge",
+      "description": "Give the badge back to security.",
+      "done": "Badge returned."
+    },
+    "S8": {
+      "title": "Catch your breath",
+      "description": "Take 10 seconds at the bay window.",
+      "done": "A moment of calm."
+    },
+    "S17": {
+      "title": "Express copies",
+      "description": "Pick up the file at the copy room.",
+      "done": "File picked up."
+    },
+    "S18": {
+      "title": "Deliver the copies",
+      "description": "Bring the copies to the boss.",
+      "done": "The boss got the copies."
+    }
+  },
+  "trophies": {
+    "main_verte": {
+      "name": "Green Thumb",
+      "description": "You took care of the Management plant."
+    },
+    "ranger_pro": {
+      "name": "Tidy Pro",
+      "description": "You put the papers back in order."
+    },
+    "technicien_sauveur": {
+      "name": "Rescue Technician",
+      "description": "You brought the stubborn printer back to life."
+    },
+    "ponctuel": {
+      "name": "Lost and Found",
+      "description": "You returned the lost badge to security."
+    },
+    "toujours_a_lecoute": {
+      "name": "Good Listener",
+      "description": "You talked to at least 3 coworkers."
+    },
+    "employe_modele": {
+      "name": "Model Employee",
+      "description": "You completed all main tasks."
+    },
+    "perfectionniste": {
+      "name": "Perfectionist",
+      "description": "You completed EVERY available task."
+    },
+    "explorateur": {
+      "name": "Explorer",
+      "description": "You visited every floor."
+    },
+    "rapide_comme_eclair": {
+      "name": "Quick as Lightning",
+      "description": "You finished the main tasks in under 10 minutes."
+    },
+    "sociable": {
+      "name": "Social Butterfly",
+      "description": "You talked to all your coworkers."
+    },
+    "ascenseur_master": {
+      "name": "Elevator Master",
+      "description": "You used the elevator more than 20 times."
+    },
+    "efficace": {
+      "name": "Efficient",
+      "description": "You completed 3 tasks without changing floors."
+    },
+    "derniere_minute": {
+      "name": "Last Minute",
+      "description": "You completed a task in the last 2 minutes."
+    },
+    "methodique": {
+      "name": "Methodical",
+      "description": "You worked floor by floor."
+    },
+    "collegue_ideal": {
+      "name": "Ideal Coworker",
+      "description": "You helped someone on every floor."
+    }
+  },
+  "credits": [
+    [
+      "CREDITS",
+      "title"
+    ],
+    [
+      "Team",
+      "h2"
+    ],
+    [
+      "Mouad M. - Loic D. - Tom W. - Auguste S. - Yohan L.",
+      "body"
+    ],
+    [
+      "",
+      "space"
+    ],
+    [
+      "Tech & Tools",
+      "h2"
+    ],
+    [
+      "Python, Pygame 2.6",
+      "body"
+    ],
+    [
+      "VS Code, Git/GitHub",
+      "body"
+    ],
+    [
+      "Pixellari font by Zacchary Dempsey-Plante",
+      "body"
+    ],
+    [
+      "",
+      "space"
+    ],
+    [
+      "Music & SFX",
+      "h2"
+    ],
+    [
+      "Lobby Time - Kevin MacLeod (CC BY 4.0)",
+      "body"
+    ],
+    [
+      "",
+      "space"
+    ],
+    [
+      "Thanks",
+      "h2"
+    ],
+    [
+      "ESIEE / Friends / Playtesters",
+      "body"
+    ],
+    [
+      "The Pygame community",
+      "body"
+    ],
+    [
+      "© 2025 Office Day - Enhanced edition by Loic D.",
+      "body"
+    ]
+  ],
+  "dialogues": {
+    "boss_morning": [
+      "Ah, good morning! Glad to see you on time.",
+      "I hope you have a good day.",
+      "Don't hesitate if you have questions."
+    ],
+    "boss_reed": [
+      "Good morning. We have a busy morning ahead.",
+      "Go see Jim in IT, he needs help."
+    ],
+    "boss_reed_after_M1": [
+      "Go see Jim in IT.",
+      "He has an urgent problem to fix."
+    ],
+    "boss_reed_after_M3": [
+      "Great job with the printer.",
+      "Could you print these documents for me?"
+    ],
+    "boss_reed_after_M5": [
+      "Perfect, thanks for the documents.",
+      "Now I'd like you to look after the plants in my office."
+    ],
+    "jim": [
+      "Hi! Is your computer crashing again?",
+      "I fixed 5 printers this week...",
+      "Dwight thinks he can hack the security system...",
+      "You know, IT is 90% patience and 10% skill!",
+      "Oscar and I wrote a new script to automate the backups."
+    ],
+    "jim_offer_M3": [
+      "Hi! The printer is out of toner and blocking everything.",
+      "Can you take care of it?"
+    ],
+    "jim_after_M3": [
+      "Nice, accounting says thanks."
+    ],
+    "kelly_morning": [
+      "Good morning! Lovely day, isn't it?",
+      "I love the view from the Marketing floor.",
+      "Makes you want to work hard."
+    ],
+    "kelly_offer_coffee": [
+      "Oh, hi! Could you do me a favor?",
+      "I could really use a coffee to start the day..."
+    ],
+    "kelly_wait_coffee": [
+      "Did you find a coffee? I really need one!"
+    ],
+    "kelly_receive_coffee": [
+      "Thanks so much for the coffee!",
+      "Have a nice day!"
+    ],
+    "guard_morning": [
+      "Good morning! Don't forget to clock in at the front desk.",
+      "It matters for building security.",
+      "Have a nice day!"
+    ],
+    "guard_offer_badge": [
+      "Someone lost their badge at the front desk.",
+      "If you find it, bring it to me."
+    ],
+    "guard_badge": [
+      "Thanks for bringing the badge back.",
+      "I thought I heard it drop near the elevators."
+    ],
+    "ambient_1": [
+      "I got an email about a conference call at 9:30.",
+      "Let's try to be on time, for once."
+    ],
+    "ambient_2": [
+      "The boss seems in a good mood today.",
+      "Now's the time to ask for some days off."
+    ],
+    "dwight": [
+      "Hi! Have you changed your password recently?",
+      "I installed 3 new firewalls this week!",
+      "Jim doesn't understand anything about security...",
+      "You know, a hacker could break into our network in 2 minutes!",
+      "I built an alarm system to detect intrusions."
+    ],
+    "angela": [
+      "Hello! Do you need help with your invoices?",
+      "I spent the whole morning on these spreadsheets...",
+      "Creed made another mistake in his numbers!",
+      "This quarter's budgets are a disaster...",
+      "You know, accounting is like a puzzle. Everything has to fit perfectly."
+    ],
+    "kevin": [
+      "Hi! Want to see my latest charts?",
+      "I analyzed last month's sales data...",
+      "Kelly always asks me to check her numbers!",
+      "You know, data is like cookies... the more the better!",
+      "Meredith and I are preparing a market study for the new product."
+    ],
+    "oscar": [
+      "Hi! Want to see my latest code?",
+      "I spent the night debugging this app...",
+      "Jim and I are working on a new project together.",
+      "You know, programming is like writing poetry... but more logical!",
+      "Dwight broke the database again with his 'improvements'..."
+    ],
+    "phyllis": [
+      "Hi! Looking for a new position?",
+      "I still have 5 résumés to review...",
+      "You know, recruiting is like shopping... but for skills!",
+      "I set up a stress management training for next week.",
+      "Sometimes I feel like everyone's therapist around here!"
+    ],
+    "meredith": [
+      "Hi! Are you coming to our event on Friday?",
+      "I organized 3 meetings this week...",
+      "Kevin and I are working on a new project!",
+      "You know, organizing events is like conducting an orchestra!",
+      "Kelly changed our flyer design at the last minute again..."
+    ],
+    "creed": [
+      "Hi! Want to see my latest calculations?",
+      "Angela always makes me redo my reports...",
+      "I found a bug in the accounting system!",
+      "You know, I've worked at 47 different companies...",
+      "Numbers are like music. You need rhythm!"
+    ],
+    "toby": [
+      "Hi! Looking for budget info?",
+      "I still have files to sort...",
+      "Angela and I always argue about allocations...",
+      "You know, managing other people's money is a big responsibility.",
+      "I feel like nobody understands how important accounting is!"
+    ],
+    "erin": [
+      "Hi! Looking for something?",
+      "The boss is in a meeting, but I can help you!",
+      "I still have 3 reports to type before tonight...",
+      "Have you seen the new coffee machine? It's great!",
+      "Sometimes I feel like I'm the only one keeping this office running!"
+    ]
   }
 }

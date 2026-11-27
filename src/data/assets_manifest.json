@@ -196,23 +196,32 @@
     "floor_complete": {
       "path": "backgrounds/floor.jpg",
       "description": "Sprite d'étage complet avec ascenseur intégré"
+    },
+    "menu_background": {
+      "path": "images/menu_background.png",
+      "description": "Fond pixel art des menus (généré par tools/generate_menu_background.py)"
     }
   },
   "fonts": {
     "ui_font": {
       "path": "fonts/Pixellari.ttf",
       "size": 18,
-      "description": "Police UI principale (existante)"
+      "description": "Police UI principale"
     },
     "title_font": {
       "path": "fonts/Pixellari.ttf",
       "size": 36,
-      "description": "Police pour titres (existante)"
+      "description": "Police pour titres"
     },
     "body_font": {
       "path": "fonts/Pixellari.ttf",
       "size": 14,
-      "description": "Police pour texte courant (existante)"
+      "description": "Police pour texte courant"
+    },
+    "heading_font": {
+      "path": "fonts/Pixellari.ttf",
+      "size": 28,
+      "description": "Intertitres et gros boutons"
     }
   },
   "audio": {

@@ -2,11 +2,6 @@
   "description": "Étages du bâtiment et objets posés dessus (les objets de kind npc créent les PNJ)",
   "floors": {
     "24": {
-      "name": "Direction",
-      "rooms": [
-        "office_director",
-        "meeting_room"
-      ],
       "objects": [
         {
           "id": "papers_98",
@@ -73,11 +68,6 @@
       ]
     },
     "23": {
-      "name": "Finance",
-      "rooms": [
-        "office_hr",
-        "archive_room"
-      ],
       "objects": [
         {
           "id": "printer_97",
@@ -226,11 +216,6 @@
       ]
     },
     "22": {
-      "name": "IT",
-      "rooms": [
-        "hallway",
-        "office_open"
-      ],
       "objects": [
         {
           "id": "lightbulb_96",
@@ -286,11 +271,6 @@
       ]
     },
     "21": {
-      "name": "Marketing",
-      "rooms": [
-        "office_accounting",
-        "office_small"
-      ],
       "objects": [
         {
           "id": "plant_95",
@@ -343,11 +323,6 @@
       ]
     },
     "20": {
-      "name": "Ressources Humaines",
-      "rooms": [
-        "lobby",
-        "reception"
-      ],
       "objects": [
         {
           "id": "reception_90",

@@ -8,6 +8,7 @@ from typing import List, Tuple, Dict, Any
 import pygame
 from src.settings import WIDTH, HEIGHT, UI_BACKGROUND, UI_TEXT, UI_PANEL
 from src.core.assets import asset_manager
+from src.core.i18n import t
 from src.core.utils import draw_text_centered
 from src.world.tasks import Task, TaskStatus
 from src.ui.widgets import IconButton, Panel
@@ -39,12 +40,11 @@ class HUD:
         # Nouveau système d'icône des tâches
         self.task_icon = IconButton(
             WIDTH - 120, 100, 60, "ui_task_icon",
-            callback=self._toggle_tasks_panel,
-            tooltip="Afficher les tâches (T)"
+            callback=self._toggle_tasks_panel
         )
         self.tasks_panel = Panel(
             WIDTH - 390, 140, 300, 400,
-            title="Tâches"
+            title=t("ui.hud.tasks_title")
         )
 
         logger.info("HUD initialized")
@@ -176,7 +176,7 @@ class HUD:
 
             # Tâches principales
             if main_tasks and y_offset < content_rect.bottom - 40:
-                title_surface = self.font_ui.render("Principales", True, UI_TEXT)
+                title_surface = self.font_ui.render(t("ui.hud.main_tasks"), True, UI_TEXT)
                 surface.blit(title_surface, (content_rect.x + 5, y_offset))
                 y_offset += 25
 
@@ -194,7 +194,7 @@ class HUD:
                                    if task_statuses.get(t.id) in [TaskStatus.AVAILABLE, TaskStatus.COMPLETED]]
 
             if available_side_tasks and y_offset < content_rect.bottom - 40:
-                title_surface = self.font_small.render("Annexes", True, UI_TEXT)
+                title_surface = self.font_small.render(t("ui.hud.side_tasks"), True, UI_TEXT)
                 surface.blit(title_surface, (content_rect.x + 5, y_offset))
                 y_offset += 20
 
@@ -217,28 +217,15 @@ class HUD:
             x: Position X
             y: Position Y
         """
-        # Icône de statut
+        # Icône de statut (caractères ASCII : la police pixel n'a pas de puces ni de coches)
         if status == TaskStatus.COMPLETED:
-            icon = "✓"
-            color = (0, 255, 0)  # Vert
-        elif status == TaskStatus.IN_PROGRESS:
-            icon = "•"
-            color = (255, 255, 0)  # Jaune
+            icon, color = "+", (0, 255, 0)
         elif status == TaskStatus.AVAILABLE:
-            icon = "•"
-            color = UI_TEXT
+            icon, color = "-", UI_TEXT
         else:
-            icon = "○"
-            color = (128, 128, 128)  # Gris
+            icon, color = ".", (128, 128, 128)
 
-        # Texte de la tâche (tronqué si nécessaire)
-        # Afficher soft_due/due_by si présents
-        time_hint = ""
-        if getattr(task, "soft_due", None):
-            time_hint = f" (~{task.soft_due})"
-        if getattr(task, "due_by", None):
-            time_hint = f" ({task.due_by})"
-        task_text = f"{icon} {task.title}{time_hint}"
+        task_text = f"{icon} {task.title}"
         if len(task_text) > 35:  # Limite pour le panneau
             task_text = task_text[:32] + "..."
 
@@ -259,9 +246,7 @@ class HUD:
         if not self.visible or not self.font_ui:
             return
 
-        floor_text = f"Étage {floor_number}"
-        if floor_name:
-            floor_text += f" - {floor_name}"
+        floor_text = t("ui.hud.floor", number=floor_number, name=floor_name)
 
         # Panneau de fond
         text_width = self.font_ui.size(floor_text)[0]

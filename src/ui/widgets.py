@@ -1,301 +1,137 @@
 """
-Composants UI réutilisables pour Office Day.
-Boutons, menus, panneaux et autres widgets génériques.
+Composants UI partagés par les scènes : boutons, fond de menu, panneaux.
 """
 
 import logging
-from typing import Optional, Callable, Tuple
-from enum import Enum
+from typing import List, Optional, Callable, Sequence, Tuple
+
 import pygame
-from src.settings import UI_HOVER, UI_TEXT, UI_PANEL
+
+from src.settings import HEIGHT, UI_HOVER, UI_PANEL, UI_TEXT, WIDTH
 from src.core.assets import asset_manager
-from src.core.utils import draw_text_centered, point_in_rect
+from src.core.utils import draw_text_centered
 
 logger = logging.getLogger(__name__)
 
 
-class ButtonState(Enum):
-    """États possibles d'un bouton."""
-    NORMAL = "normal"
-    HOVER = "hover"
-    PRESSED = "pressed"
-    DISABLED = "disabled"
-
-
 class Button:
-    """
-    Bouton cliquable générique.
-    """
-    
-    def __init__(self, x: int, y: int, width: int, height: int, text: str,
-                 callback: Optional[Callable[[], None]] = None):
-        self.rect = pygame.Rect(x, y, width, height)
-        self.text = text
-        self.callback = callback
-        self.state = ButtonState.NORMAL
-        self.enabled = True
-        self.visible = True
-        
-        # Couleurs par état
-        self.colors = {
-            ButtonState.NORMAL: UI_PANEL,
-            ButtonState.HOVER: UI_HOVER,
-            ButtonState.PRESSED: (150, 0, 0, 200),
-            ButtonState.DISABLED: (80, 80, 80, 100)
-        }
-        
-        self.text_color = UI_TEXT
-        self.border_color = UI_TEXT
-        self.font = None
-        
-        logger.debug(f"Button created: '{text}' at ({x}, {y})")
-    
-    def load_font(self) -> None:
-        """Charge la police du bouton."""
-        try:
-            self.font = asset_manager.get_font("ui_font")
-        except Exception as e:
-            logger.error(f"Error loading button font: {e}")
-    
-    def handle_event(self, event: pygame.event.Event) -> bool:
-        """
-        Gère un événement pygame.
-        
-        Args:
-            event: Événement à traiter
-            
-        Returns:
-            True si l'événement a été consommé
-        """
-        if not self.enabled or not self.visible:
-            return False
-        
-        mouse_pos = pygame.mouse.get_pos()
-        
-        if event.type == pygame.MOUSEMOTION:
-            if self.rect.collidepoint(mouse_pos):
-                if self.state == ButtonState.NORMAL:
-                    self.state = ButtonState.HOVER
-            else:
-                if self.state == ButtonState.HOVER:
-                    self.state = ButtonState.NORMAL
-        
-        elif event.type == pygame.MOUSEBUTTONDOWN:
-            if event.button == 1 and self.rect.collidepoint(mouse_pos):
-                self.state = ButtonState.PRESSED
-                return True
-        
-        elif event.type == pygame.MOUSEBUTTONUP:
-            if event.button == 1 and self.state == ButtonState.PRESSED:
-                if self.rect.collidepoint(mouse_pos):
-                    # Clic réussi
-                    if self.callback:
-                        try:
-                            self.callback()
-                        except Exception as e:
-                            logger.error(f"Error in button callback: {e}")
-                    self.state = ButtonState.HOVER
-                else:
-                    self.state = ButtonState.NORMAL
-                return True
-        
-        return False
-    
-    def draw(self, surface: pygame.Surface) -> None:
-        """
-        Dessine le bouton.
-        
-        Args:
-            surface: Surface de destination
-        """
-        if not self.visible:
-            return
-        
-        # Déterminer l'état d'affichage
-        display_state = ButtonState.DISABLED if not self.enabled else self.state
-        
-        # Fond du bouton
-        color = self.colors.get(display_state, self.colors[ButtonState.NORMAL])
-        button_surface = pygame.Surface((self.rect.width, self.rect.height), pygame.SRCALPHA)
-        button_surface.fill(color)
-        surface.blit(button_surface, self.rect.topleft)
-        
-        # Bordure
-        border_width = 3 if display_state == ButtonState.PRESSED else 2
-        pygame.draw.rect(surface, self.border_color, self.rect, border_width)
-        
-        # Texte
-        if self.font:
-            text_color = self.text_color if self.enabled else (100, 100, 100)
-            draw_text_centered(surface, self.text, self.font, text_color, self.rect.center)
-    
-    def set_enabled(self, enabled: bool) -> None:
-        """Active ou désactive le bouton."""
-        self.enabled = enabled
-        if not enabled:
-            self.state = ButtonState.DISABLED
-        else:
-            self.state = ButtonState.NORMAL
-    
-    def set_visible(self, visible: bool) -> None:
-        """Définit la visibilité du bouton."""
-        self.visible = visible
-    
-    def set_text(self, text: str) -> None:
-        """Change le texte du bouton."""
-        self.text = text
+    """Bouton rectangulaire semi-transparent, rouge au survol. Identifié par `id`, pas par son libellé."""
+
+    def __init__(self, button_id: str, label: str, rect: pygame.Rect, border: bool = True):
+        self.id = button_id
+        self.label = label
+        self.rect = rect
+        self.border = border
+
+    def contains(self, pos: Tuple[int, int]) -> bool:
+        return self.rect.collidepoint(pos)
+
+    def draw(self, surface: pygame.Surface, font: pygame.font.Font, alpha: int = 255) -> None:
+        hovered = self.contains(pygame.mouse.get_pos())
+        color = UI_HOVER if hovered else UI_PANEL
+        background = pygame.Surface(self.rect.size, pygame.SRCALPHA)
+        background.fill((*color[:3], min(color[3], alpha)))
+        surface.blit(background, self.rect.topleft)
+        if self.border and alpha > 100:
+            pygame.draw.rect(surface, UI_TEXT, self.rect, 3 if hovered else 2)
+        draw_text_centered(surface, self.label, font, UI_TEXT, self.rect.center, alpha)
+
+
+def button_column(items: Sequence[Tuple[str, str]], width: int, height: int, spacing: int,
+                  center_y: int = HEIGHT // 2, border: bool = True) -> List[Button]:
+    """Boutons (id, libellé) empilés verticalement et centrés à l'écran."""
+    total = len(items) * height + (len(items) - 1) * spacing
+    top = center_y - total // 2
+    return [
+        Button(button_id, label, pygame.Rect((WIDTH - width) // 2, top + i * (height + spacing), width, height), border)
+        for i, (button_id, label) in enumerate(items)
+    ]
+
+
+def clicked_button(buttons: Sequence[Button], event: pygame.event.Event) -> Optional[str]:
+    """Id du bouton cliqué (clic gauche), ou None."""
+    if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+        return next((b.id for b in buttons if b.contains(event.pos)), None)
+    return None
+
+
+def draw_menu_background(surface: pygame.Surface) -> None:
+    """Fond pixel art des menus (image du manifest, chargée une seule fois par l'AssetManager)."""
+    surface.blit(asset_manager.get_background("menu_background"), (0, 0))
+
+
+def draw_panel(surface: pygame.Surface, rect: pygame.Rect, alpha: int = 255, border: bool = True) -> None:
+    """Panneau noir semi-transparent, avec bordure blanche."""
+    panel = pygame.Surface(rect.size, pygame.SRCALPHA)
+    panel.fill((*UI_PANEL[:3], min(UI_PANEL[3], alpha)))
+    surface.blit(panel, rect.topleft)
+    if border and alpha > 50:
+        pygame.draw.rect(surface, UI_TEXT, rect, 2)
 
 
 
 class IconButton:
-    """
-    Bouton avec icône au lieu de texte.
-    Utilisé pour l'icône des tâches et autres boutons compacts.
-    """
-    
-    def __init__(self, x: int, y: int, size: int, icon_key: str,
-                 callback: Optional[Callable[[], None]] = None, tooltip: str = ""):
+    """Bouton carré avec une icône (ex : ouvrir le panneau des tâches)."""
+
+    def __init__(self, x: int, y: int, size: int, icon_key: str, callback: Optional[Callable[[], None]] = None):
         self.rect = pygame.Rect(x, y, size, size)
         self.icon_key = icon_key
         self.callback = callback
-        self.tooltip = tooltip
-        self.state = ButtonState.NORMAL
         self.enabled = True
         self.visible = True
-        
-        # Couleurs par état
-        self.colors = {
-            ButtonState.NORMAL: (0, 0, 0, 0),  # Transparent
-            ButtonState.HOVER: UI_HOVER,
-            ButtonState.PRESSED: (150, 0, 0, 200),
-            ButtonState.DISABLED: (80, 80, 80, 100)
-        }
-        
-        self.icon_surface = None
-        self._load_icon()
-        
-        logger.debug(f"IconButton created: {icon_key} at ({x}, {y})")
-    
-    def _load_icon(self) -> None:
-        """Charge l'icône depuis l'AssetManager."""
-        try:
-            self.icon_surface = asset_manager.get_image(self.icon_key)
-            # Redimensionner l'icône pour qu'elle tienne dans le bouton
-            icon_size = min(self.rect.width - 8, self.rect.height - 8)
-            if self.icon_surface.get_width() != icon_size or self.icon_surface.get_height() != icon_size:
-                self.icon_surface = pygame.transform.scale(self.icon_surface, (icon_size, icon_size))
-        except Exception as e:
-            logger.error(f"Failed to load icon {self.icon_key}: {e}")
-            self.icon_surface = None
-    
+        icon = asset_manager.get_image(icon_key)
+        icon_size = size - 8
+        self.icon_surface = pygame.transform.scale(icon, (icon_size, icon_size))
+
     def handle_event(self, event: pygame.event.Event) -> bool:
-        """
-        Gère les événements pour ce bouton.
-        
-        Args:
-            event: Événement pygame
-            
-        Returns:
-            True si l'événement a été consommé
-        """
-        if not self.visible or not self.enabled:
+        """Retourne True si le clic a été consommé."""
+        if not (self.visible and self.enabled):
             return False
-        
-        if event.type == pygame.MOUSEMOTION:
-            mouse_pos = pygame.mouse.get_pos()
-            if point_in_rect(mouse_pos, self.rect):
-                if self.state != ButtonState.HOVER:
-                    self.state = ButtonState.HOVER
-            else:
-                if self.state == ButtonState.HOVER:
-                    self.state = ButtonState.NORMAL
-        
-        elif event.type == pygame.MOUSEBUTTONDOWN:
-            if event.button == 1:  # Clic gauche
-                mouse_pos = pygame.mouse.get_pos()
-                if point_in_rect(mouse_pos, self.rect):
-                    self.state = ButtonState.PRESSED
-                    return True
-        
-        elif event.type == pygame.MOUSEBUTTONUP:
-            if event.button == 1 and self.state == ButtonState.PRESSED:
-                mouse_pos = pygame.mouse.get_pos()
-                if point_in_rect(mouse_pos, self.rect):
-                    self.state = ButtonState.HOVER
-                    if self.callback:
-                        self.callback()
-                    logger.debug(f"IconButton clicked: {self.icon_key}")
-                    return True
-                else:
-                    self.state = ButtonState.NORMAL
-        
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and self.rect.collidepoint(event.pos):
+            if self.callback:
+                self.callback()
+            return True
         return False
-    
+
     def draw(self, surface: pygame.Surface) -> None:
-        """
-        Dessine le bouton icône.
-        
-        Args:
-            surface: Surface sur laquelle dessiner
-        """
         if not self.visible:
             return
-        
-        # Fond de menu permanent
-        menu_surface = pygame.Surface((self.rect.width, self.rect.height), pygame.SRCALPHA)
-        menu_surface.fill(UI_PANEL)
-        surface.blit(menu_surface, self.rect.topleft)
-        
-        # Bordure de menu
-        pygame.draw.rect(surface, UI_TEXT, self.rect, 1)
-        
-        # Fond du bouton (état)
-        color = self.colors[self.state]
-        if color[3] > 0:  # Si pas transparent
-            button_surface = pygame.Surface((self.rect.width, self.rect.height), pygame.SRCALPHA)
-            button_surface.fill(color)
-            surface.blit(button_surface, self.rect.topleft)
-        
-        # Icône
-        if self.icon_surface:
-            icon_x = self.rect.centerx - self.icon_surface.get_width() // 2
-            icon_y = self.rect.centery - self.icon_surface.get_height() // 2
-            surface.blit(self.icon_surface, (icon_x, icon_y))
-        
-        # Bordure si hover ou pressed
-        if self.state in [ButtonState.HOVER, ButtonState.PRESSED]:
-            pygame.draw.rect(surface, UI_TEXT, self.rect, 2)
-    
+        hovered = self.rect.collidepoint(pygame.mouse.get_pos())
+        background = pygame.Surface(self.rect.size, pygame.SRCALPHA)
+        background.fill(UI_HOVER if hovered else UI_PANEL)
+        surface.blit(background, self.rect.topleft)
+        surface.blit(self.icon_surface, self.icon_surface.get_rect(center=self.rect.center))
+        pygame.draw.rect(surface, UI_TEXT, self.rect, 2 if hovered else 1)
+
 
 class Panel:
     """
     Panneau flottant avec fond semi-transparent.
     Utilisé pour le panneau des tâches et autres overlays.
     """
-    
+
     def __init__(self, x: int, y: int, width: int, height: int, title: str = ""):
         self.rect = pygame.Rect(x, y, width, height)
         self.title = title
         self.visible = False
-        self.draggable = False
-        
+
         # Style
         self.background_color = UI_PANEL
         self.border_color = UI_TEXT
         self.title_color = UI_TEXT
         self.border_width = 2
-        
+
         # Contenu
         self.content_rect = pygame.Rect(
             x + 10, y + (30 if title else 10),
             width - 20, height - (40 if title else 20)
         )
-        
+
         self.font = None
         self._load_font()
-        
+
         logger.debug(f"Panel created: '{title}' at ({x}, {y}) size {width}x{height}")
-    
+
     def _load_font(self) -> None:
         """Charge la police pour le titre."""
         try:
@@ -303,85 +139,79 @@ class Panel:
         except Exception as e:
             logger.error(f"Failed to load panel font: {e}")
             self.font = pygame.font.SysFont(None, 18)
-    
+
     def show(self) -> None:
         """Affiche le panneau."""
         self.visible = True
         logger.debug(f"Panel shown: '{self.title}'")
-    
+
     def hide(self) -> None:
         """Cache le panneau."""
         self.visible = False
         logger.debug(f"Panel hidden: '{self.title}'")
-    
+
     def toggle(self) -> None:
         """Alterne la visibilité du panneau."""
         if self.visible:
             self.hide()
         else:
             self.show()
-    
+
     def is_visible(self) -> bool:
         """Retourne True si le panneau est visible."""
         return self.visible
-    
+
     def contains_point(self, point: Tuple[int, int]) -> bool:
         """Vérifie si un point est dans le panneau."""
-        return point_in_rect(point, self.rect) if self.visible else False
-    
+        return self.rect.collidepoint(point) if self.visible else False
+
     def handle_event(self, event: pygame.event.Event) -> bool:
         """
         Gère les événements pour ce panneau.
-        
+
         Args:
             event: Événement pygame
-            
+
         Returns:
             True si l'événement a été consommé (bloque les interactions en dessous)
         """
         if not self.visible:
             return False
-        
+
         # Bloquer les clics qui tombent sur le panneau
         if event.type in [pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP]:
             mouse_pos = pygame.mouse.get_pos()
             if self.contains_point(mouse_pos):
                 return True
-        
+
         return False
-    
+
     def draw(self, surface: pygame.Surface) -> None:
         """
         Dessine le panneau de base.
-        
+
         Args:
             surface: Surface sur laquelle dessiner
         """
         if not self.visible:
             return
-        
+
         # Fond semi-transparent
         panel_surface = pygame.Surface((self.rect.width, self.rect.height), pygame.SRCALPHA)
         panel_surface.fill(self.background_color)
         surface.blit(panel_surface, self.rect.topleft)
-        
+
         # Bordure
         pygame.draw.rect(surface, self.border_color, self.rect, self.border_width)
-        
+
         # Titre
         if self.title and self.font:
             title_surface = self.font.render(self.title, True, self.title_color)
             title_x = self.rect.x + (self.rect.width - title_surface.get_width()) // 2
             title_y = self.rect.y + 5
             surface.blit(title_surface, (title_x, title_y))
-    
+
     def get_content_rect(self) -> pygame.Rect:
         """Retourne le rectangle de contenu (intérieur du panneau)."""
         return self.content_rect.copy()
-    
-    def set_position(self, x: int, y: int) -> None:
-        """Change la position du panneau."""
-        self.rect.x = x
-        self.rect.y = y
-        self.content_rect.x = x + 10
-        self.content_rect.y = y + (30 if self.title else 10)
+
