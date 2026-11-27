@@ -34,8 +34,8 @@
     },
     "npc_generic": {
       "path": "sprites/npc_generic.png",
-      "frame_w": 125,
-      "frame_h": 187,
+      "frame_w": 43,
+      "frame_h": 109,
       "description": "NPC générique"
     },
     "employee_1": {
@@ -112,51 +112,63 @@
     },
     "boss": {
       "path": "sprites/boss.png",
-      "frame_w": 208,
-      "frame_h": 312,
+      "frame_w": 186,
+      "frame_h": 100,
       "description": "Boss Reed"
     },
     "interactable_plant": {
       "path": "sprites/plant.png",
-      "frame_w": 72,
-      "frame_h": 96,
+      "frame_w": 52,
+      "frame_h": 72,
       "description": "Plante à arroser"
     },
     "interactable_papers": {
       "path": "sprites/papers.png",
-      "frame_w": 48,
-      "frame_h": 48,
+      "frame_w": 32,
+      "frame_h": 30,
       "description": "Papiers à ramasser"
     },
     "interactable_printer": {
       "path": "sprites/printer.png",
-      "frame_w": 300,
-      "frame_h": 150,
+      "frame_w": 59,
+      "frame_h": 80,
       "description": "Imprimante"
     },
     "coffee": {
       "path": "sprites/coffee.png",
-      "frame_w": 60,
-      "frame_h": 80,
+      "frame_w": 64,
+      "frame_h": 60,
       "description": "Machine à café"
     },
     "water": {
       "path": "sprites/water.png",
-      "frame_w": 36,
-      "frame_h": 54,
-      "description": "Arrosoir"
+      "frame_w": 26,
+      "frame_h": 60,
+      "description": "Fontaine à eau"
     },
     "receptionist": {
       "path": "sprites/receptionist.png",
-      "frame_w": 226,
-      "frame_h": 336,
+      "frame_w": 141,
+      "frame_h": 108,
       "description": "Réceptionniste"
     },
     "desk": {
       "path": "sprites/desk.png",
-      "frame_w": 144,
-      "frame_h": 72,
+      "frame_w": 96,
+      "frame_h": 63,
       "description": "Bureau"
+    },
+    "trash": {
+      "path": "sprites/trash.png",
+      "frame_w": 36,
+      "frame_h": 42,
+      "description": "Corbeille"
+    },
+    "badge": {
+      "path": "sprites/badge.png",
+      "frame_w": 27,
+      "frame_h": 30,
+      "description": "Badge perdu"
     }
   },
   "backgrounds": {

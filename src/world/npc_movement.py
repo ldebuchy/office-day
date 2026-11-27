@@ -10,23 +10,25 @@ from typing import Dict, List
 
 from src.core.utils import clamp
 from src.world.entities import NPC
+from src.world.geometry import OFFICE_MAX_X, OFFICE_MIN_X
 
 logger = logging.getLogger(__name__)
 
 MIN_GAP_TARGET = 80     # écart minimal entre la cible choisie et un autre PNJ
 MIN_GAP_WALKING = 60    # en marchant, on s'arrête si on s'approche à moins de ça
+WALK_MARGIN = 25        # demi-largeur d'un personnage : il reste entier dans la zone de bureau
 
 
 class NPCMovement:
-    def __init__(self, npc: NPC, floor_width: int, speed: float):
+    def __init__(self, npc: NPC, speed: float):
         self.npc = npc
         self.speed = speed
         self.target_x = npc.x
         self.moving = False
         self.idle_timer = 0.0
         self.idle_duration = random.uniform(2.0, 8.0)
-        self.min_x = 150              # ne pas bloquer l'ascenseur
-        self.max_x = floor_width - 100
+        self.min_x = OFFICE_MIN_X + WALK_MARGIN   # ne pas se poster devant l'ascenseur
+        self.max_x = OFFICE_MAX_X - WALK_MARGIN
 
     def update(self, dt: float, neighbours: List[NPC]) -> None:
         if self.moving:
@@ -67,13 +69,15 @@ class NPCMovement:
 class NPCMovementManager:
     def __init__(self):
         self.movements: Dict[str, NPCMovement] = {}
+        self.static_npcs: List[NPC] = []
 
-    def setup(self, npcs: Dict[str, NPC], floor_width: int) -> None:
-        """Fait marcher tous les PNJ qui ne sont pas « static »."""
+    def setup(self, npcs: Dict[str, NPC]) -> None:
+        """Fait marcher tous les PNJ qui ne sont pas « static » ; les autres restent des obstacles."""
         self.movements = {
-            npc.id: NPCMovement(npc, floor_width, speed=random.uniform(15.0, 35.0))
+            npc.id: NPCMovement(npc, speed=random.uniform(15.0, 35.0))
             for npc in npcs.values() if not npc.is_static
         }
+        self.static_npcs = [npc for npc in npcs.values() if npc.is_static]
 
     def moving_npcs_on(self, floor: int) -> List[NPC]:
         return [m.npc for m in self.movements.values() if m.npc.current_floor == floor]
@@ -82,7 +86,7 @@ class NPCMovementManager:
         by_floor: Dict[int, List[NPCMovement]] = defaultdict(list)
         for movement in self.movements.values():
             by_floor[movement.npc.current_floor].append(movement)
-        for movements in by_floor.values():
-            neighbours = [m.npc for m in movements]
+        for floor, movements in by_floor.items():
+            neighbours = [m.npc for m in movements] + [n for n in self.static_npcs if n.current_floor == floor]
             for movement in movements:
                 movement.update(dt, neighbours)

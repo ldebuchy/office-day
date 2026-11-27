@@ -49,7 +49,6 @@
       "plant": "E: Water the plant",
       "papers": "E: Tidy the papers",
       "printer": "E: Use the printer",
-      "reception": "E: Use the front desk terminal",
       "coffee": "E: Use the coffee machine",
       "water": "E: Use the water cooler",
       "copier": "E: Use the copier",
@@ -85,21 +84,12 @@
       "coffee": "Not now.",
       "papers": "Someone might ask me to sort them.",
       "pickup": "Not now.",
-      "supply": "I should check if anyone asked for something.",
-      "stapler": "I need staples.",
       "copier": "Did someone ask me for a file?",
       "vents": "Just a quick look.",
-      "whiteboard": "I could clean it quickly.",
-      "mug": "These mugs keep piling up...",
-      "sink": "I have nothing to wash.",
-      "cables": "These cables are a mess.",
       "water": "A water cooler.",
-      "reception": "The front desk.",
       "receptionist": "The receptionist.",
       "desk": "A tidy desk.",
-      "meeting": "A meeting room.",
-      "window": "A nice view.",
-      "lightbulb": "A light bulb."
+      "window": "A nice view."
     }
   },
   "chatter": {

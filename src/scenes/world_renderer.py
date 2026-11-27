@@ -5,6 +5,7 @@ Les surfaces coûteuses (sprites redimensionnés, teintés, étiquettes de nom) 
 en cache : elles ne dépendent que des assets, pas de l'état de la partie.
 """
 
+import logging
 from typing import Dict, Iterable, Tuple
 
 import pygame
@@ -15,22 +16,25 @@ from src.world.building import Building, Floor
 from src.world.entities import NPC, Player
 from src.world.geometry import ELEVATOR_X, FLOOR_HEIGHT, floor_world_y, is_near_elevator
 
-# Sprite utilisé pour chaque kind d'objet (les objets sans sprite dédié réutilisent la plante)
+# Sprite de chaque kind d'objet (clé de images dans le manifest)
 KIND_SPRITES = {
     "plant": "interactable_plant",
     "papers": "interactable_papers",
     "printer": "interactable_printer",
+    "copier": "interactable_printer",
     "coffee": "coffee",
     "water": "water",
     "receptionist": "receptionist",
     "desk": "desk",
-    "reception": "interactable_printer",
-    "lightbulb": "interactable_papers",
+    "trash": "trash",
+    "pickup": "badge",
 }
-DEFAULT_OBJECT_SPRITE = "interactable_plant"
-SMALL_OBJECTS = {"papers", "water"}  # légèrement surélevés pour ne pas « s'enfoncer » dans le sol
+# Kinds déjà dessinés par le fond d'étage (baie vitrée, grille d'aération) : rien à afficher
+SCENERY_KINDS = {"window", "vents"}
 
 NAME_PADDING = 4
+
+logger = logging.getLogger(__name__)
 
 
 class WorldRenderer:
@@ -38,6 +42,7 @@ class WorldRenderer:
         self._scaled: Dict[str, pygame.Surface] = {}
         self._tinted: Dict[Tuple[str, Tuple[int, int, int, int]], pygame.Surface] = {}
         self._labels: Dict[str, pygame.Surface] = {}
+        self._warned_kinds: set = set()
 
     # --- caches ---
     def _scaled_to_floor(self, key: str) -> pygame.Surface:
@@ -49,9 +54,12 @@ class WorldRenderer:
         return self._scaled[key]
 
     def _tinted_sprite(self, key: str, tint: Tuple[int, int, int, int]) -> pygame.Surface:
+        """Sprite éclairci vers la couleur `tint` ; son alpha dose l'effet (255 = couleur pleine)."""
         if (key, tint) not in self._tinted:
             sprite = asset_manager.get_image(key).copy()
-            sprite.fill(tint, special_flags=pygame.BLEND_ADD)
+            r, g, b, strength = tint
+            sprite.fill((r * strength // 255, g * strength // 255, b * strength // 255),
+                        special_flags=pygame.BLEND_RGB_ADD)
             self._tinted[(key, tint)] = sprite
         return self._tinted[(key, tint)]
 
@@ -102,17 +110,24 @@ class WorldRenderer:
 
     def _draw_object(self, screen: pygame.Surface, obj: dict, screen_y: int) -> None:
         kind = obj.get("kind", "")
-        props = obj.get("props", {})
-        key = KIND_SPRITES.get(kind, DEFAULT_OBJECT_SPRITE)
+        if kind in SCENERY_KINDS:
+            return
+        key = KIND_SPRITES.get(kind)
+        if key is None:
+            # Kind sans sprite : damier de l'AssetManager, bien visible plutôt qu'un objet de remplacement
+            if kind not in self._warned_kinds:
+                logger.warning(f"Pas de sprite pour le kind '{kind}' ({obj.get('id')})")
+                self._warned_kinds.add(kind)
+            key = f"missing_{kind}"
 
+        props = obj.get("props", {})
         if kind == "plant" and props.get("thirst", 0) > 0.7:
-            sprite = self._tinted_sprite(key, (255, 255, 0, 50))   # plante assoiffée : jaunie
+            sprite = self._tinted_sprite(key, (255, 200, 0, 90))   # plante assoiffée : jaunie
         elif kind == "printer" and props.get("jammed"):
-            sprite = self._tinted_sprite(key, (255, 0, 0, 50))     # imprimante bloquée : rougie
+            sprite = self._tinted_sprite(key, (255, 0, 0, 90))     # imprimante bloquée : rougie
         else:
             sprite = asset_manager.get_image(key)
-        lift = 2 if kind in SMALL_OBJECTS else 0
-        self._blit_on_floor(screen, sprite, obj.get("x", 0), screen_y, lift)
+        self._blit_on_floor(screen, sprite, obj.get("x", 0), screen_y)
 
     def _draw_npc(self, screen: pygame.Surface, npc: NPC, screen_y: int) -> None:
         anchor = self._blit_on_floor(screen, asset_manager.get_image(npc.sprite_key), npc.x, screen_y)
@@ -122,9 +137,9 @@ class WorldRenderer:
 
     @staticmethod
     def _blit_on_floor(screen: pygame.Surface, sprite: pygame.Surface, center_x: float,
-                       screen_y: int, lift: int = 0) -> Tuple[int, int]:
+                       screen_y: int) -> Tuple[int, int]:
         """Pose le sprite sur le sol de l'étage, centré en x. Retourne le haut-centre (ancre de bulle)."""
         x = int(center_x - sprite.get_width() // 2)
-        y = screen_y + FLOOR_HEIGHT - 1 - sprite.get_height() - lift
+        y = screen_y + FLOOR_HEIGHT - 1 - sprite.get_height()
         screen.blit(sprite, (x, y))
         return (x + sprite.get_width() // 2, y)

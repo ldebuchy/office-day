@@ -157,3 +157,20 @@ def test_menu_quit_button_quits(game_scenes):
     game_scenes.switch_scene("menu")
     game_scenes.scenes["menu"].activate("quit")
     assert game_scenes.quit_calls == [True]
+
+
+def test_interaction_targets_the_closest_thing(game_scenes):
+    """Un PNJ à portée ne doit pas masquer un objet plus proche (Creed qui passe devant l'imprimante)."""
+    game_scenes.switch_scene("gameplay")
+    gameplay = game_scenes.scenes["gameplay"]
+    player = gameplay.player
+    player.current_floor = 23
+    printer = next(obj for obj in gameplay.building.get_floor(23).items if obj["id"] == "printer_97")
+    creed = gameplay.npcs["creed_bratton"]
+
+    player.x = printer["x"]
+    creed.x = printer["x"] + 30
+    assert gameplay._nearby_target() == (None, printer)
+
+    player.x = printer["x"] + 20
+    assert gameplay._nearby_target() == (creed, None)

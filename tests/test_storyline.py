@@ -61,7 +61,7 @@ def game():
     def talk(npc_id):
         controller.talk_to_npc(SimpleNamespace(id=npc_id), objects[npc_id].get("props", {}))
 
-    return SimpleNamespace(scene=scene, tasks=scene.task_manager, use=use, talk=talk)
+    return SimpleNamespace(scene=scene, tasks=scene.task_manager, objects=objects, use=use, talk=talk)
 
 
 def test_main_story_chain(game):
@@ -102,6 +102,26 @@ def test_collect_multi_counts_distinct_objects(game):
     game.use("papers_97_3")
     assert game.tasks.is_task_completed("S2")
     assert "papers_collected" in game.scene.flags
+
+
+def test_used_objects_change_state(game):
+    """Le rendu se base sur les props : imprimante réparée, plante arrosée, papiers ramassés."""
+    game.talk("boss_reed")
+    game.talk("jim_halpert_it")
+    game.use("printer_97")
+    assert game.objects["printer_97"]["props"]["jammed"] is False
+
+    game.use("papers_97_1")
+    assert game.objects["papers_97_1"]["props"]["picked_up"]
+    assert not game.objects["papers_97_2"].get("props", {}).get("picked_up")
+
+
+def test_picked_up_objects_leave_the_floor():
+    from src.world.building import Floor
+
+    papers = {"id": "papers", "kind": "papers", "x": 300, "props": {"picked_up": True}}
+    plant = {"id": "plant", "kind": "plant", "x": 400}
+    assert Floor(23, [papers, plant]).items == [plant]
 
 
 def test_guard_offers_badge_quest(game):

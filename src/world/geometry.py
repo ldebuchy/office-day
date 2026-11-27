@@ -14,6 +14,10 @@ ELEVATOR_X = 90          # centre horizontal de la cabine d'ascenseur
 ELEVATOR_REACH = 32      # distance max pour entrer dans l'ascenseur
 INTERACT_REACH = 50      # distance max pour parler à un PNJ ou utiliser un objet
 
+# Zone du décor où l'on pose objets et personnages : du mur de l'ascenseur jusqu'avant l'extincteur
+OFFICE_MIN_X = 200
+OFFICE_MAX_X = 1140
+
 
 def floor_world_y(floor: int, top_floor: int) -> int:
     """Ordonnée (monde) du haut de l'étage."""

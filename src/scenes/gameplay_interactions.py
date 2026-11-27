@@ -39,6 +39,15 @@ KIND_FEEDBACK = {
     "copier": ((100, 200, 255), "printer_sound"),
 }
 
+# État d'un objet une fois utilisé pour sa tâche : la plante et l'imprimante ne sont plus
+# teintées, et ce qui se ramasse disparaît du sol (Floor.items l'ignore)
+KIND_DONE_PROPS = {
+    "plant": {"thirst": 0.0},
+    "printer": {"jammed": False},
+    "papers": {"picked_up": True},
+    "pickup": {"picked_up": True},
+}
+
 # Dialogues affichés en séquence (tous les segments) plutôt qu'une réplique au hasard
 SEQUENTIAL_MARKERS = ("_after_", "_offer_", "_coffee", "_badge", "ambient_")
 
@@ -122,6 +131,10 @@ class InteractionController:
             self._bubble(random.choice(lines("chatter.phrases")), npc, 3.0)
 
     # --- objets ---
+    @staticmethod
+    def _mark_used(obj: dict) -> None:
+        obj.setdefault("props", {}).update(KIND_DONE_PROPS.get(obj.get("kind", ""), {}))
+
     def use_object(self, obj: dict) -> None:
         kind = obj.get("kind", "")
         player = self._player()
@@ -139,12 +152,14 @@ class InteractionController:
 
         if task.action == "collect_multi":
             self.tasks.register_collect(task.id, obj["id"])
+            self._mark_used(obj)
             if not self.tasks.is_collect_goal_reached(task.id):
                 self._bubble(t("interact.collect_more"), player, 1.6, (220, 220, 255))
                 return
 
         if not self._complete(task):
             return
+        self._mark_used(obj)
 
         if task.action == "linger":
             self._bubble(t("interact.linger"), player, float(task.linger_seconds or 5), (150, 200, 255))

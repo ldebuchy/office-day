@@ -11,7 +11,9 @@ Tout le contenu du jeu (étages, personnages, quêtes, textes, trophées, sons) 
 | `trophies.json` | Les trophées et leur condition d'obtention |
 | `strings_fr.json`, `strings_en.json` | **Tous** les textes affichés, en français et en anglais |
 
-Après chaque modification, lancez `python -m pytest`. Les tests de `tests/test_data_integrity.py` signalent les identifiants qui ne correspondent à rien, les fichiers manquants et les textes absents d'une des deux langues.
+Après chaque modification, lancez `python -m pytest` :
+- `tests/test_data_integrity.py` signale les identifiants qui ne correspondent à rien, les fichiers manquants et les textes absents d'une des deux langues ;
+- `tests/test_layout.py` signale les sprites mal cadrés et les objets qui se chevauchent ou débordent du décor.
 
 ## Assets
 
@@ -24,10 +26,14 @@ Chaque asset est déclaré dans `assets_manifest.json`, puis appelé par sa clé
 ```
 
 - `frame_w` / `frame_h` fixent la taille d'affichage. L'image est redimensionnée pour tenir dans ce cadre, en gardant ses proportions.
+- **Un sprite d'objet doit être recadré au ras de son dessin**, sans marge transparente. Une marge serait comptée dans la taille, donc le dessin serait rapetissé, et la marge du bas le ferait flotter au-dessus du sol. Les personnages sont l'exception : la marge au-dessus de leur tête donne leur taille relative, et ils ont tous le même canevas (200 × 480).
+- Repère d'échelle : un personnage mesure 109 px, soit environ 1,75 m. Une plante en pot fait 72 px, une imprimante 80 px, une fontaine à eau 60 px.
 - Un asset déclaré mais introuvable ne fait pas planter le jeu : il est remplacé par un damier gris bordé de rouge. `python tools/asset_check.py` liste ces assets manquants.
 - Les sons vont dans `audio.sfx` et les musiques dans `audio.music`. Un champ `volume` facultatif (entre 0 et 1) règle le volume. Pour les effets sonores, préférez l'**OGG** : un WAV pèse 15 à 30 fois plus lourd.
 
 La vue montre trois étages de 200 px de haut. L'ascenseur est centré à x = 90, et le sol de chaque étage est sa dernière ligne de pixels : les sprites y sont posés par le bas.
+
+Objets et personnages se placent dans la **zone de bureau**, de x = 200 (fin du mur de l'ascenseur) à x = 1140 (avant l'extincteur du décor) : `OFFICE_MIN_X` et `OFFICE_MAX_X` dans `src/world/geometry.py`. Les personnages qui se promènent restent aussi dans cette zone.
 
 ## Étages et objets (`floors.json`)
 
@@ -35,16 +41,18 @@ La vue montre trois étages de 200 px de haut. L'ascenseur est centré à x = 90
 "floors": {
   "23": {
     "objects": [
-      { "id": "printer_97", "kind": "printer", "x": 400, "props": { "jammed": true } },
-      { "id": "angela_martin", "kind": "npc", "x": 600, "props": { "name": "Angela", "sprite_key": "employee_5", "dialogue_key": "angela" } }
+      { "id": "printer_97", "kind": "printer", "x": 520, "props": { "jammed": true } },
+      { "id": "angela_martin", "kind": "npc", "x": 240, "props": { "name": "Angela", "sprite_key": "employee_5", "dialogue_key": "angela" } }
     ]
   }
 }
 ```
 
 - `id` est unique dans tout le bâtiment ; c'est lui que les tâches ciblent.
-- `kind` fixe le sprite de l'objet (table `KIND_SPRITES` de `src/scenes/world_renderer.py`) et les textes associés. Un objet est utilisable quand le joueur est à moins de 50 px de son `x`.
-- Effets visuels : une plante avec `"thirst"` supérieur à 0.7 est jaunie, une imprimante `"jammed": true` est rougie.
+- `x` est le centre de l'objet. Le sprite doit tenir entier dans la zone de bureau et ne pas chevaucher un autre sprite de l'étage, personnages compris (à leur position de départ). Deux centres sont espacés d'au moins 50 px.
+- `kind` fixe le sprite de l'objet (table `KIND_SPRITES` de `src/scenes/world_renderer.py`) et les textes associés. Les kinds `window` et `vents` désignent un élément déjà dessiné sur le fond (la baie vitrée, la grille d'aération) : rien n'est affiché, l'objet est seulement un point d'interaction. Un kind absent des deux listes s'affiche en damier et fait échouer les tests.
+- Touche E : le joueur parle au personnage ou utilise l'objet **le plus proche**, à moins de 50 px.
+- Effets visuels : une plante avec `"thirst"` supérieur à 0.7 est jaunie, une imprimante `"jammed": true` est rougie. Une fois leur tâche faite, elles reprennent leur couleur. Les papiers (`papers`) et les objets à ramasser (`pickup`) disparaissent quand le joueur les prend.
 - Le nom de l'étage affiché dans le HUD vient de la clé `floors.<numéro>` des fichiers de textes.
 
 ## Personnages

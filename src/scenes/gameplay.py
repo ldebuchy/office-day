@@ -10,7 +10,7 @@ La scène orchestre ; le détail est délégué :
 
 import logging
 from datetime import timedelta
-from typing import Optional
+from typing import Optional, Tuple
 
 import pygame
 
@@ -22,10 +22,10 @@ from src.core.i18n import lines, t
 from src.core.scene_manager import Scene
 from src.scenes.gameplay_interactions import InteractionController
 from src.scenes.world_renderer import WorldRenderer
-from src.settings import WIDTH
 from src.ui.overlay import HUD, NotificationManager
 from src.ui.speech_bubbles import SpeechBubbleManager
 from src.world.geometry import INTERACT_REACH, camera_max_y, camera_target_for_floor, is_near_elevator
+from src.world.entities import NPC
 from src.world.npc_movement import NPCMovementManager
 from src.world.world_loader import load_world
 
@@ -83,7 +83,7 @@ class GameplayScene(Scene):
             return
         self.building, self.task_manager = world.building, world.task_manager
         self.player, self.npcs = world.player, world.npcs
-        self.npc_movement.setup(self.npcs, floor_width=WIDTH)
+        self.npc_movement.setup(self.npcs)
 
         self.flags.clear()
         self.elevator_trips = 0
@@ -171,25 +171,25 @@ class GameplayScene(Scene):
         elif event.key == pygame.K_DOWN and self.player.in_elevator:
             self._ride_elevator(-1)
 
-    def _nearby_npc(self):
-        candidates = [npc for npc in self.npcs.values()
-                      if npc.current_floor == self.player.current_floor
-                      and abs(npc.x - self.player.x) <= INTERACT_REACH]
-        return min(candidates, key=lambda npc: abs(npc.x - self.player.x), default=None)
-
-    def _nearby_object(self):
-        floor = self.building.get_floor(self.player.current_floor)
-        if not floor:
-            return None
-        return next((obj for obj in floor.items if abs(self.player.x - obj.get("x", 0)) < INTERACT_REACH), None)
+    def _nearby_target(self) -> Tuple[Optional[NPC], Optional[dict]]:
+        """PNJ ou objet le plus proche du joueur, à portée d'interaction (à égalité, le PNJ)."""
+        floor_num = self.player.current_floor
+        floor = self.building.get_floor(floor_num)
+        candidates = [(abs(npc.x - self.player.x), 0, npc, None)
+                      for npc in self.npcs.values() if npc.current_floor == floor_num]
+        candidates += [(abs(obj.get("x", 0) - self.player.x), 1, None, obj) for obj in (floor.items if floor else [])]
+        in_reach = [c for c in candidates if c[0] <= INTERACT_REACH]
+        if not in_reach:
+            return None, None
+        _, _, npc, obj = min(in_reach, key=lambda c: c[:2])
+        return npc, obj
 
     def _interact(self) -> None:
-        """Touche E : parler au PNJ le plus proche, sinon utiliser l'objet le plus proche."""
-        npc = self._nearby_npc()
+        """Touche E : parler au PNJ ou utiliser l'objet le plus proche."""
+        npc, obj = self._nearby_target()
         if npc:
             self.interactions.talk_to_npc(npc, npc.props)
             return
-        obj = self._nearby_object()
         if obj:
             self.interactions.use_object(obj)
             return
@@ -316,8 +316,7 @@ class GameplayScene(Scene):
         self.speech_bubbles.draw(screen)
 
     def _update_interaction_hint(self) -> None:
-        npc = self._nearby_npc()
-        obj = self._nearby_object() if not npc else None
+        npc, obj = self._nearby_target()
         if npc:
             self.hud.show_interaction_hint(t("hint.talk", name=npc.name))
         elif obj:

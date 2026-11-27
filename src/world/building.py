@@ -19,8 +19,9 @@ class Floor:
 
     @property
     def items(self) -> List[Dict[str, Any]]:
-        """Objets interactifs (tout sauf les PNJ)."""
-        return [obj for obj in self.objects if obj.get("kind") != "npc"]
+        """Objets présents à l'étage (tout sauf les PNJ et ce que le joueur a ramassé)."""
+        return [obj for obj in self.objects
+                if obj.get("kind") != "npc" and not obj.get("props", {}).get("picked_up")]
 
 
 class Building:

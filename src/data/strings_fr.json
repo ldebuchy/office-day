@@ -49,7 +49,6 @@
       "plant": "E : Arroser la plante",
       "papers": "E : Ranger les papiers",
       "printer": "E : Utiliser l'imprimante",
-      "reception": "E : Utiliser la borne d'accueil",
       "coffee": "E : Utiliser la machine à café",
       "water": "E : Utiliser la fontaine",
       "copier": "E : Utiliser la photocopieuse",
@@ -85,21 +84,12 @@
       "coffee": "Pas le moment.",
       "papers": "On me demandera peut-être de les trier.",
       "pickup": "Pas maintenant.",
-      "supply": "Je devrais voir si quelqu'un a demandé quelque chose.",
-      "stapler": "Il me faut des agrafes.",
       "copier": "On m'a demandé un dossier ?",
       "vents": "Juste un coup d'œil.",
-      "whiteboard": "Je peux le nettoyer rapidement.",
-      "mug": "Ces tasses s'accumulent...",
-      "sink": "Je n'ai rien à laver.",
-      "cables": "Ces câbles traînent.",
       "water": "Un distributeur d'eau.",
-      "reception": "Le bureau d'accueil.",
       "receptionist": "La réceptionniste.",
       "desk": "Un bureau bien rangé.",
-      "meeting": "Une salle de réunion.",
-      "window": "Une belle vue.",
-      "lightbulb": "Une ampoule."
+      "window": "Une belle vue."
     }
   },
   "chatter": {
