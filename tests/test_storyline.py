@@ -33,7 +33,7 @@ class FakeScene:
         self.flags = set()
         self.npcs_talked = set()
         self.speech_bubbles = FakeBubbles()
-        self.entity_manager = None
+        self.player = None
         self.completed = []
         self.sounds = []
 

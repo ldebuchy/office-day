@@ -78,7 +78,7 @@ class InteractionController:
         return self.scene.task_manager
 
     def _player(self):
-        return self.scene.entity_manager.get_player() if self.scene.entity_manager else None
+        return self.scene.player
 
     def _bubble(self, text, speaker, duration: Optional[float] = None, color=NPC_COLOR) -> None:
         self.scene.speech_bubbles.add_bubble(text, speaker, duration, color)

@@ -6,15 +6,6 @@ from src.core.assets import asset_manager
 
 logger = logging.getLogger(__name__)
 
-def _safe_font(size: int) -> pygame.font.Font:
-    try:
-        return pygame.font.Font("assets/fonts/Pixellari.ttf", size)
-    except Exception:
-        try:
-            return asset_manager.get_font("body_font")
-        except Exception:
-            return pygame.font.SysFont("Arial", size, bold=True)
-
 def _get_screen_bounds(default_w: int = 800) -> int:
     surf = pygame.display.get_surface()
     return surf.get_width() if surf else default_w
@@ -31,14 +22,13 @@ class SpeechBubble:
         duration: Optional[float] = None,
         color: Tuple[int, int, int] = (255, 255, 255),
         max_width: Optional[int] = None,
-        font_size: int = 18,
         cps: int = 16,           # characters per second pour durée auto
         min_duration: float = 2.0,
         max_duration: float = 8.0,
     ):
         self.color = color
         self.npc_reference = npc_reference
-        self.font = _safe_font(font_size)
+        self.font = asset_manager.get_font("ui_font")
         self.alpha = 255
         self.segment_index = 0
         self.cps = cps
@@ -173,16 +163,11 @@ class SpeechBubble:
         return True
 
     def update(self, dt: float) -> bool:
-        # suit le NPC avec ancres écran
-        if self.npc_reference and self.bubble_surface:
-            bw = self.bubble_surface.get_width()
-            bh = self.bubble_surface.get_height()
-            if hasattr(self.npc_reference, "_bubble_anchor_x") and hasattr(self.npc_reference, "_bubble_anchor_y"):
-                self.x = int(self.npc_reference._bubble_anchor_x - bw // 2)
-                self.y = int(self.npc_reference._bubble_anchor_y - bh - 6)
-            elif hasattr(self.npc_reference, "x") and hasattr(self.npc_reference, "y"):
-                self.x = int(self.npc_reference.x - bw // 2)
-                self.y = int(self.npc_reference.y - 80)
+        # suit la tête du locuteur (ancre écran posée par le rendu)
+        anchor = getattr(self.npc_reference, "bubble_anchor", None)
+        if anchor and self.bubble_surface:
+            self.x = int(anchor[0] - self.bubble_surface.get_width() // 2)
+            self.y = int(anchor[1] - self.bubble_surface.get_height() - 6)
 
         self.segment_elapsed += dt
         elapsed_segment = self.segment_elapsed

@@ -1,182 +1,87 @@
 """
-Système de déplacement des NPCs pour Office Day.
-Gère le mouvement semi-aléatoire des NPCs avec évitement des collisions.
+Déplacement des PNJ : ils marchent vers un point au hasard de leur étage, s'arrêtent,
+puis repartent, en évitant de se coller aux autres PNJ du même étage.
 """
 
 import logging
 import random
-from typing import List, Dict, Tuple
+from collections import defaultdict
+from typing import Dict, List
 
-from src.settings import MIN_FLOOR
+from src.world.entities import NPC
 
 logger = logging.getLogger(__name__)
 
+MIN_GAP_TARGET = 80     # écart minimal entre la cible choisie et un autre PNJ
+MIN_GAP_WALKING = 60    # en marchant, on s'arrête si on s'approche à moins de ça
+
 
 class NPCMovement:
-    """Gestionnaire de mouvement pour un NPC."""
-    
-    def __init__(self, npc, floor_width: int = 1000, movement_speed: float = 20.0):
+    def __init__(self, npc: NPC, floor_width: int, speed: float):
         self.npc = npc
-        self.floor_width = floor_width
-        self.movement_speed = movement_speed
-        
-        # État du mouvement
+        self.speed = speed
         self.target_x = npc.x
         self.moving = False
         self.idle_timer = 0.0
-        self.idle_duration = random.uniform(2.0, 8.0)  # Temps d'arrêt aléatoire
-        
-        # Paramètres de mouvement
-        self.min_x = 150  # Éviter l'ascenseur
-        self.max_x = floor_width - 100  # Éviter les bords
-        
-        logger.debug(f"NPCMovement initialized for {getattr(npc, 'name', 'Unknown')}")
-    
-    def update(self, dt: float, other_npcs: List) -> None:
-        """Met à jour le mouvement du NPC."""
-        if not self.moving:
-            self.idle_timer += dt
-            
-            # Vérifier si on doit commencer à bouger
-            if self.idle_timer >= self.idle_duration:
-                self._choose_new_target(other_npcs)
-                self.moving = True
-                self.idle_timer = 0.0
-        else:
-            # Se déplacer vers la cible
-            self._move_towards_target(dt, other_npcs)
-    
-    def _choose_new_target(self, other_npcs: List) -> None:
-        """Choisit une nouvelle position cible."""
-        attempts = 0
-        max_attempts = 10
-        
-        while attempts < max_attempts:
-            # Position aléatoire dans la zone autorisée
-            new_target = random.uniform(self.min_x, self.max_x)
-            
-            # Vérifier qu'on n'est pas trop proche d'autres NPCs
-            too_close = False
-            for other_npc in other_npcs:
-                if other_npc != self.npc and hasattr(other_npc, 'x'):
-                    distance = abs(new_target - other_npc.x)
-                    if distance < 80:  # Distance minimale entre NPCs
-                        too_close = True
-                        break
-            
-            if not too_close:
-                self.target_x = new_target
-                self.idle_duration = random.uniform(3.0, 10.0)  # Nouveau temps d'arrêt
-                logger.debug(f"New target chosen: {self.target_x:.1f}")
+        self.idle_duration = random.uniform(2.0, 8.0)
+        self.min_x = 150              # ne pas bloquer l'ascenseur
+        self.max_x = floor_width - 100
+
+    def update(self, dt: float, neighbours: List[NPC]) -> None:
+        if self.moving:
+            self._walk(dt, neighbours)
+            return
+        self.idle_timer += dt
+        if self.idle_timer >= self.idle_duration:
+            self._choose_target(neighbours)
+            self.moving = True
+            self.idle_timer = 0.0
+
+    def _choose_target(self, neighbours: List[NPC]) -> None:
+        for _ in range(10):
+            target = random.uniform(self.min_x, self.max_x)
+            if all(other is self.npc or abs(target - other.x) >= MIN_GAP_TARGET for other in neighbours):
+                self.target_x = target
+                self.idle_duration = random.uniform(3.0, 10.0)
                 return
-            
-            attempts += 1
-        
-        # Si on n'a pas trouvé de bonne position, rester sur place
+        # Pas de place libre : rester sur place un moment
         self.target_x = self.npc.x
         self.idle_duration = random.uniform(1.0, 3.0)
-    
-    def _move_towards_target(self, dt: float, other_npcs: List) -> None:
-        """Se déplace vers la cible en évitant les collisions."""
-        distance_to_target = abs(self.target_x - self.npc.x)
-        
-        if distance_to_target < 5:  # Arrivé à destination
+
+    def _walk(self, dt: float, neighbours: List[NPC]) -> None:
+        if abs(self.target_x - self.npc.x) < 5:
             self.npc.x = self.target_x
             self.moving = False
             return
-        
-        # Calculer la direction de mouvement
+
         direction = 1 if self.target_x > self.npc.x else -1
-        
-        # Calculer la distance de mouvement
-        move_distance = self.movement_speed * dt
-        
-        # Vérifier les collisions avec d'autres NPCs
-        new_x = self.npc.x + (direction * move_distance)
-        
-        # Éviter les collisions
-        for other_npc in other_npcs:
-            if other_npc != self.npc and hasattr(other_npc, 'x'):
-                distance = abs(new_x - other_npc.x)
-                if distance < 60:  # Zone de collision
-                    # S'arrêter ou changer de direction
-                    self.moving = False
-                    self.idle_duration = random.uniform(1.0, 3.0)
-                    return
-        
-        # Appliquer le mouvement
-        self.npc.x = new_x
-        
-        # S'assurer qu'on reste dans les limites
-        self.npc.x = max(self.min_x, min(self.max_x, self.npc.x))
+        new_x = self.npc.x + direction * self.speed * dt
+        if any(other is not self.npc and abs(new_x - other.x) < MIN_GAP_WALKING for other in neighbours):
+            self.moving = False
+            self.idle_duration = random.uniform(1.0, 3.0)
+            return
+        self.npc.x = max(self.min_x, min(self.max_x, new_x))
 
 
 class NPCMovementManager:
-    """Gestionnaire global du mouvement des NPCs."""
-    
     def __init__(self):
-        self.npc_movements: Dict[str, NPCMovement] = {}
-        self.fixed_npcs = {
-            "boss_reed",  # Le boss reste à son bureau
-            "receptionist_95",  # La réceptionniste reste à l'accueil
+        self.movements: Dict[str, NPCMovement] = {}
+
+    def setup(self, npcs: Dict[str, NPC], floor_width: int) -> None:
+        """Fait marcher tous les PNJ qui ne sont pas « static »."""
+        self.movements = {
+            npc.id: NPCMovement(npc, floor_width, speed=random.uniform(15.0, 35.0))
+            for npc in npcs.values() if not npc.is_static
         }
-        self.static_npcs: Dict[str, object] = {}  # Registre des PNJ fixes pour le rendu
-        
-        logger.info("NPCMovementManager initialized")
-    
-    def add_npc(self, npc, floor_width: int = 1000) -> None:
-        """Ajoute un NPC au système de mouvement."""
-        npc_id = getattr(npc, 'id', f"npc_{id(npc)}")
-        
-        # Vérifier si le NPC doit être fixe
-        if npc_id in self.fixed_npcs:
-            # Garder une référence pour le rendu & l'ancre bulle
-            self.static_npcs[npc_id] = npc
-            logger.debug(f"NPC {npc_id} registered as STATIC")
-            return
-        
-        # Créer le gestionnaire de mouvement
-        movement_speed = random.uniform(15.0, 35.0)  # Vitesse variable
-        movement = NPCMovement(npc, floor_width, movement_speed)
-        self.npc_movements[npc_id] = movement
-        
-        logger.debug(f"NPC {npc_id} added to movement system")
-    
-    def remove_npc(self, npc) -> None:
-        """Retire un NPC du système de mouvement."""
-        npc_id = getattr(npc, 'id', f"npc_{id(npc)}")
-        if npc_id in self.npc_movements:
-            del self.npc_movements[npc_id]
-            logger.debug(f"NPC {npc_id} removed from movement system")
-    
+
+    def moving_npcs_on(self, floor: int) -> List[NPC]:
+        return [m.npc for m in self.movements.values() if m.npc.current_floor == floor]
+
     def update(self, dt: float) -> None:
-        """Met à jour le mouvement de tous les NPCs."""
-        # Grouper les NPCs par étage pour éviter les collisions inter-étages
-        npcs_by_floor = {}
-        
-        for movement in self.npc_movements.values():
-            npc = movement.npc
-            floor = getattr(npc, 'current_floor', MIN_FLOOR)
-            
-            if floor not in npcs_by_floor:
-                npcs_by_floor[floor] = []
-            npcs_by_floor[floor].append(npc)
-        
-        # Mettre à jour chaque étage séparément
-        for floor, npcs in npcs_by_floor.items():
-            for movement in self.npc_movements.values():
-                if movement.npc in npcs:
-                    movement.update(dt, npcs)
-    
-    def get_npc_position(self, npc) -> Tuple[float, float]:
-        """Récupère la position actuelle d'un NPC."""
-        if hasattr(npc, 'x') and hasattr(npc, 'y'):
-            return (npc.x, npc.y)
-        return (0, 0)
-    
-    def set_npc_position(self, npc, x: float, y: float) -> None:
-        """Définit la position d'un NPC."""
-        if hasattr(npc, 'x'):
-            npc.x = x
-        if hasattr(npc, 'y'):
-            npc.y = y
+        by_floor: Dict[int, List[NPCMovement]] = defaultdict(list)
+        for movement in self.movements.values():
+            by_floor[movement.npc.current_floor].append(movement)
+        for movements in by_floor.values():
+            neighbours = [m.npc for m in movements]
+            for movement in movements:
+                movement.update(dt, neighbours)

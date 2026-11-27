@@ -2,17 +2,11 @@
 Tests d'intégration pour les nouvelles fonctionnalités de Office Day.
 """
 
-import sys
-from pathlib import Path
-
-# Ajouter le dossier racine au path pour les imports
-sys.path.insert(0, str(Path(__file__).parent.parent))
-
 import pygame
 from src.core.camera import Camera
-from src.world.building import Building, Floor
+from src.world.building import Building
+from src.world.geometry import camera_max_y, camera_target_for_floor
 from src.ui.widgets import IconButton, Panel
-from src.core.assets import asset_manager
 
 
 def test_camera_movement():
@@ -35,32 +29,27 @@ def test_camera_movement():
 
 
 def test_building_floor_order():
-    """Test que les étages sont ordonnés correctement."""
-    building = Building()
-    
-    # Données de test
-    floors_data = {
-        "min_floor": 20,
-        "max_floor": 25,
+    """Les étages sont triés et le haut/bas du bâtiment se déduisent des données."""
+    building = Building.from_data({
         "floors": {
             "20": {"name": "Lobby", "objects": []},
-            "25": {"name": "Top", "objects": []},
-            "22": {"name": "Middle", "objects": []}
+            "25": {"name": "Top", "objects": [{"id": "boss", "kind": "npc"}, {"id": "plant", "kind": "plant"}]},
+            "22": {"name": "Middle", "objects": []},
         }
-    }
-    
-    success = building.load_from_data(floors_data)
-    assert success
-    
-    # Vérifier que min_floor et max_floor sont correctement définis
-    assert building.min_floor == 20
-    assert building.max_floor == 25
-    
-    # Vérifier que les étages sont chargés
-    assert building.has_floor(20)
-    assert building.has_floor(22)
-    assert building.has_floor(25)
+    })
+
+    assert building.get_all_floors() == [20, 22, 25]
+    assert (building.bottom_floor, building.top_floor) == (20, 25)
     assert not building.has_floor(21)
+    assert [obj["id"] for obj in building.get_floor(25).items] == ["plant"]
+
+
+def test_camera_target_stays_inside_the_building():
+    # 5 étages de 200 px dans une fenêtre de 600 px : la caméra va de 0 à 400
+    assert camera_max_y(20, 24) == 400
+    assert camera_target_for_floor(24, 20, 24) == 0      # étage du haut collé en haut
+    assert camera_target_for_floor(22, 20, 24) == 200    # étage du milieu centré
+    assert camera_target_for_floor(20, 20, 24) == 400    # étage du bas collé en bas
 
 
 def test_icon_button_creation():
@@ -110,37 +99,3 @@ def test_panel_toggle():
     
     panel.hide()
     assert not panel.is_visible()
-
-
-def test_floor_background_loading():
-    """Test que les fonds d'étage se chargent correctement."""
-    # Charger le manifest pour avoir des assets disponibles
-    success = asset_manager.load_manifest()
-    assert success or True  # Peut échouer en test, c'est OK
-    
-    # Créer un étage avec bg_key
-    floor_data = {
-        "name": "Test Floor",
-        "bg_key": "floor_98",
-        "objects": []
-    }
-    
-    floor = Floor(23, floor_data)
-    assert floor.bg_key == "floor_98"
-    assert floor.background_surface is None  # Pas encore chargé
-    
-    # Charger le fond
-    floor.load_background(asset_manager, "floor_default")
-    # Le fond devrait être chargé (ou un placeholder créé)
-    assert floor.background_surface is not None
-
-
-if __name__ == "__main__":
-    pygame.init()
-    test_camera_movement()
-    test_building_floor_order()
-    test_icon_button_creation()
-    test_panel_toggle()
-    test_floor_background_loading()
-    print("✅ Tous les tests d'intégration passent !")
-    pygame.quit()

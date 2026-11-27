@@ -35,6 +35,11 @@ class Camera:
         
         logger.debug(f"Camera initialized at y={initial_y}, max_speed={speed}")
     
+    def jump_to(self, y: float) -> None:
+        """Place la caméra immédiatement, sans transition (début de partie)."""
+        self.y = self.target_y = y
+        self.is_moving = False
+
     def set_target(self, target_y: float) -> None:
         """
         Définit la position cible de la caméra.

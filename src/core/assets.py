@@ -6,7 +6,7 @@ Charge le manifest, génère des placeholders pour les assets manquants.
 import json
 import logging
 from pathlib import Path
-from typing import Dict, Any, Optional, Tuple
+from typing import Dict, Any, Optional
 import pygame
 from src.settings import (
     ASSETS_PATH, DATA_PATH,
@@ -260,101 +260,6 @@ class AssetManager:
         """
         return self.get_image(key)
 
-    def get_spritesheet(self, key: str) -> Tuple[pygame.Surface, Dict[str, Any]]:
-        """
-        Récupère une spritesheet avec ses métadonnées.
-
-        Args:
-            key: Clé de la spritesheet
-
-        Returns:
-            Tuple (surface, metadata_dict)
-        """
-        cache_key = f"spritesheet_{key}"
-        if cache_key in self.cache:
-            return self.cache[cache_key]
-
-        # Essayer de charger depuis asset découvert
-        if key in self.discovered_assets:
-            try:
-                surface = pygame.image.load(self.discovered_assets[key]).convert_alpha()
-                asset_info = self._get_asset_info("spritesheets", key) or {}
-
-                # Redimensionner selon le manifest en préservant les proportions
-                if asset_info and ("frame_w" in asset_info and "frame_h" in asset_info):
-                    # Calculer la taille cible d'une frame (utiliser les valeurs du manifest directement)
-                    target_frame_w = asset_info["frame_w"]
-                    target_frame_h = asset_info["frame_h"]
-                    frames = asset_info.get("frames", 1)
-
-                    # Calculer les dimensions originales d'une frame
-                    original_w, original_h = surface.get_size()
-                    original_frame_w = original_w // frames  # Assumer disposition horizontale
-                    original_frame_h = original_h
-
-                    # Calculer le ratio pour préserver les proportions
-                    ratio_w = target_frame_w / original_frame_w
-                    ratio_h = target_frame_h / original_frame_h
-                    ratio = min(ratio_w, ratio_h)
-
-                    # Appliquer le ratio à toute la spritesheet
-                    new_w = int(original_w * ratio)
-                    new_h = int(original_h * ratio)
-                    surface = pygame.transform.scale(surface, (new_w, new_h))
-
-                    # Mettre à jour les dimensions réelles des frames dans asset_info
-                    asset_info = asset_info.copy()
-                    asset_info["frame_w"] = new_w // frames
-                    asset_info["frame_h"] = new_h
-                elif ASSET_SCALE != 1:
-                    # Appliquer seulement le facteur d'échelle si pas de taille spécifiée
-                    width = surface.get_width() * ASSET_SCALE
-                    height = surface.get_height() * ASSET_SCALE
-                    surface = pygame.transform.scale(surface, (width, height))
-
-                    # Ajuster les dimensions des frames
-                    asset_info = asset_info.copy()
-                    if "frame_w" in asset_info:
-                        asset_info["frame_w"] *= ASSET_SCALE
-                    if "frame_h" in asset_info:
-                        asset_info["frame_h"] *= ASSET_SCALE
-
-                result = (surface, asset_info)
-                self.cache[cache_key] = result
-                return result
-
-            except Exception as e:
-                logger.error(f"Error loading spritesheet {key}: {e}")
-
-        # Créer placeholder avec plusieurs frames
-        asset_info = self._get_asset_info("spritesheets", key) or {}
-        frame_w = asset_info.get("frame_w", 32) * ASSET_SCALE
-        frame_h = asset_info.get("frame_h", 32) * ASSET_SCALE
-        frames = asset_info.get("frames", 2)
-
-        # Créer une spritesheet horizontale avec variations de couleur
-        total_width = frame_w * frames
-        surface = pygame.Surface((total_width, frame_h))
-
-        for i in range(frames):
-            x = i * frame_w
-            # Varier la couleur pour distinguer les frames
-            hue = (i * 60) % 360
-            color = pygame.Color(0)
-            color.hsla = (hue, 50, 75, 100)
-
-            frame_surface = self._create_placeholder_surface(frame_w, frame_h, f"{key}_{i}")
-            # Teinter légèrement
-            frame_surface.fill((*color[:3], 50), special_flags=pygame.BLEND_ADD)
-            surface.blit(frame_surface, (x, 0))
-
-        result = (surface, asset_info)
-        self.cache[cache_key] = result
-
-        if DEV_MODE:
-            logger.debug(f"Created placeholder spritesheet: {key}")
-
-        return result
 
     def get_font(self, key: str) -> pygame.font.Font:
         """

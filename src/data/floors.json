@@ -1,9 +1,5 @@
 {
-  "description": "Configuration des étages du building avec fonds et objets positionnés",
-  "min_floor": 20,
-  "max_floor": 24,
-  "elevator_position_x": 64,
-  "floor_height": 150,
+  "description": "Étages du bâtiment et objets posés dessus (les objets de kind npc créent les PNJ)",
   "floors": {
     "24": {
       "name": "Direction",
@@ -41,7 +37,8 @@
                 "until": "M3",
                 "key": "boss_reed_after_M1"
               }
-            ]
+            ],
+            "static": true
           }
         },
         {

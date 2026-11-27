@@ -1,63 +1,37 @@
-from pathlib import Path
 import os
+from pathlib import Path
 from typing import Tuple
 
-# === CONSTANTES EXISTANTES CONSERVÉES ===
+GAME_TITLE = "Office Day"
+
+# Fenêtre
 WIDTH = 1200
 HEIGHT = 600
 FPS = 60
+WINDOW_SIZE: Tuple[int, int] = (WIDTH, HEIGHT)
 
-BLACK = (0, 0, 0)
-WHITE = (255, 255, 255)
-
-# === NOUVELLES CONSTANTES GAMEPLAY ===
-# Titre du jeu
-GAME_TITLE = "Office Day"
-
-# Configuration temporelle
+# Temps de jeu : 18 minutes de jeu (09:00 -> 09:18) en 5 minutes réelles
 START_TIME = "09:00"
 END_TIME = "09:18"
-GAME_SECONDS_PER_REAL_SECOND = 3.6  # 18 min de jeu (09:00 -> 09:18) = 5 min réelles
+GAME_SECONDS_PER_REAL_SECOND = 3.6
 
-# Configuration du building
-VISIBLE_FLOOR_RADIUS = 2
-MIN_FLOOR = 20
-MAX_FLOOR = 24
-ELEVATOR_POSITION_X = 64
-
-# Dimensions des entités
+# Joueur
 PLAYER_WIDTH = 144
-PLAYER_HEIGHT = 216
-TILE_SIZE = 48
+WORLD_PX_PER_METER = 100
+WALK_SPEED_MPS = 3.0
 
-# Constantes de physique et mouvement
-WORLD_PX_PER_METER = 100  # Conversion pixels/mètres
-WALK_SPEED_MPS = 3.0     # Vitesse de marche en mètres/seconde
-PLAYER_TARGET_HEIGHT_RATIO = 0  # Ratio de hauteur cible du joueur
-
-# Configuration des assets
+# Fichiers
 ASSETS_PATH = Path("assets")
 DATA_PATH = Path("src/data")
 
-# Configuration de développement
-DEV_MODE = os.getenv("DEV_MODE", "True").lower() == "true"
+# Développement
+DEV_MODE = os.getenv("DEV_MODE", "True").lower() == "true"   # F5 recharge les assets
 ASSET_SCALE = int(os.getenv("ASSET_SCALE", "1"))
 FALLBACK_FONT_SIZE = int(os.getenv("FALLBACK_FONT_SIZE", "16"))
 
-# Couleurs additionnelles
-GRAY = (128, 128, 128)
-LIGHT_GRAY = (200, 200, 200)
-DARK_GRAY = (64, 64, 64)
-RED = (255, 0, 0)
-GREEN = (0, 255, 0)
-BLUE = (0, 0, 255)
-YELLOW = (255, 255, 0)
-
-# Couleurs UI
-UI_BACKGROUND = (0, 0, 0, 150)  # Fond semi-transparent
-UI_HOVER = (200, 0, 0, 180)     # Hover rouge
+# Couleurs
+WHITE = (255, 255, 255)
+UI_BACKGROUND = (0, 0, 0, 150)  # fond semi-transparent
+UI_HOVER = (200, 0, 0, 180)     # survol rouge
 UI_TEXT = WHITE
-UI_PANEL = (0, 0, 0, 140)       # Panneau semi-transparent
-
-# Configuration de la fenêtre
-WINDOW_SIZE: Tuple[int, int] = (WIDTH, HEIGHT)
+UI_PANEL = (0, 0, 0, 140)       # panneau semi-transparent

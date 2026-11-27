@@ -116,7 +116,7 @@ def _press(manager, key):
 def test_pause_then_resume_keeps_the_game(game_scenes):
     game_scenes.switch_scene("gameplay")
     gameplay = game_scenes.scenes["gameplay"]
-    player = gameplay.entity_manager.get_player()
+    player = gameplay.player
     player.x = 640.0
     gameplay.task_manager.complete_task("M1")
 
@@ -125,7 +125,7 @@ def test_pause_then_resume_keeps_the_game(game_scenes):
     _press(game_scenes, pygame.K_ESCAPE)
     assert game_scenes.get_current_scene_name() == "gameplay"
 
-    assert gameplay.entity_manager.get_player() is player
+    assert gameplay.player is player
     assert player.x == 640.0
     assert gameplay.task_manager.is_task_completed("M1")
 
