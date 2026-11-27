@@ -12,7 +12,7 @@ from enum import Enum
 from typing import Any, Dict, List, Optional, Set
 
 from src.core.i18n import lines
-from src.core.utils import load_json_safe, safe_get
+from src.core.utils import load_json_safe
 
 logger = logging.getLogger(__name__)
 
@@ -90,7 +90,7 @@ class TaskManager:
             return False
 
         for section, required in (("main_tasks", True), ("side_tasks", False)):
-            for task_data in safe_get(data, section, []):
+            for task_data in data.get(section, []):
                 task = self._create_task_from_data(task_data, required)
                 if task:
                     self.add_task(task)

@@ -4,7 +4,6 @@ Fonctions helper communes utilisées dans tout le projet.
 """
 
 import logging
-import math
 from typing import Tuple, Optional, Any, Dict
 import pygame
 from pathlib import Path
@@ -28,74 +27,6 @@ def clamp(value: float, min_value: float, max_value: float) -> float:
     """
     return max(min_value, min(value, max_value))
 
-
-def lerp(start: float, end: float, t: float) -> float:
-    """
-    Interpolation linéaire entre deux valeurs.
-    
-    Args:
-        start: Valeur de début
-        end: Valeur de fin
-        t: Facteur d'interpolation (0.0 à 1.0)
-        
-    Returns:
-        Valeur interpolée
-    """
-    return start + (end - start) * clamp(t, 0.0, 1.0)
-
-
-def distance(pos1: Tuple[float, float], pos2: Tuple[float, float]) -> float:
-    """
-    Calcule la distance euclidienne entre deux points.
-    
-    Args:
-        pos1: Premier point (x, y)
-        pos2: Deuxième point (x, y)
-        
-    Returns:
-        Distance entre les points
-    """
-    dx = pos2[0] - pos1[0]
-    dy = pos2[1] - pos1[1]
-    return math.sqrt(dx * dx + dy * dy)
-
-
-def normalize_vector(vector: Tuple[float, float]) -> Tuple[float, float]:
-    """
-    Normalise un vecteur 2D.
-    
-    Args:
-        vector: Vecteur (x, y)
-        
-    Returns:
-        Vecteur normalisé ou (0, 0) si vecteur nul
-    """
-    x, y = vector
-    length = math.sqrt(x * x + y * y)
-    
-    if length == 0:
-        return (0.0, 0.0)
-    
-    return (x / length, y / length)
-
-
-
-def safe_get(dictionary: Dict[str, Any], key: str, default: Any = None) -> Any:
-    """
-    Récupère une valeur de dictionnaire avec fallback sécurisé.
-    
-    Args:
-        dictionary: Dictionnaire source
-        key: Clé à chercher
-        default: Valeur par défaut
-        
-    Returns:
-        Valeur trouvée ou valeur par défaut
-    """
-    try:
-        return dictionary.get(key, default)
-    except (AttributeError, TypeError):
-        return default
 
 
 def load_json_safe(file_path: Path) -> Optional[Dict[str, Any]]:
@@ -134,57 +65,6 @@ def parse_hhmm(time_str: str) -> Optional[tuple[int, int]]:
     except Exception:
         return None
 
-
-def create_text_surface(text: str, font: pygame.font.Font, color: Tuple[int, int, int], 
-                       max_width: Optional[int] = None) -> pygame.Surface:
-    """
-    Crée une surface de texte avec gestion du word wrap optionnel.
-    
-    Args:
-        text: Texte à rendre
-        font: Police à utiliser
-        color: Couleur du texte (R, G, B)
-        max_width: Largeur maximum (None = pas de limite)
-        
-    Returns:
-        Surface contenant le texte rendu
-    """
-    if not max_width:
-        # Simple rendu sans word wrap
-        return font.render(text, True, color)
-    
-    # Word wrap basique
-    words = text.split(' ')
-    lines = []
-    current_line = ""
-    
-    for word in words:
-        test_line = current_line + (" " if current_line else "") + word
-        test_width = font.size(test_line)[0]
-        
-        if test_width <= max_width:
-            current_line = test_line
-        else:
-            if current_line:
-                lines.append(current_line)
-            current_line = word
-    
-    if current_line:
-        lines.append(current_line)
-    
-    # Créer la surface finale
-    if not lines:
-        return pygame.Surface((0, 0))
-    
-    line_height = font.get_height()
-    total_height = len(lines) * line_height
-    surface = pygame.Surface((max_width, total_height), pygame.SRCALPHA)
-    
-    for i, line in enumerate(lines):
-        line_surface = font.render(line, True, color)
-        surface.blit(line_surface, (0, i * line_height))
-    
-    return surface
 
 
 def draw_text_centered(surface: pygame.Surface, text: str, font: pygame.font.Font,

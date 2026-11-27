@@ -8,6 +8,7 @@ import random
 from collections import defaultdict
 from typing import Dict, List
 
+from src.core.utils import clamp
 from src.world.entities import NPC
 
 logger = logging.getLogger(__name__)
@@ -60,7 +61,7 @@ class NPCMovement:
             self.moving = False
             self.idle_duration = random.uniform(1.0, 3.0)
             return
-        self.npc.x = max(self.min_x, min(self.max_x, new_x))
+        self.npc.x = clamp(new_x, self.min_x, self.max_x)
 
 
 class NPCMovementManager:

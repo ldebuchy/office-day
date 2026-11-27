@@ -22,7 +22,6 @@ class HUD:
     """
 
     def __init__(self):
-        self.visible = True
         self.font_ui = None
         self.font_small = None
         self.font_title = None
@@ -67,7 +66,7 @@ class HUD:
             time_str: Heure actuelle "HH:MM"
             progress: Progression de 0.0 à 1.0
         """
-        if not self.visible or not self.font_ui:
+        if not self.font_ui:
             return
 
         # Panneau de fond
@@ -156,8 +155,6 @@ class HUD:
             tasks: Liste des tâches à afficher
             task_statuses: Statuts des tâches
         """
-        if not self.visible:
-            return
 
         # Dessiner l'icône des tâches
         self.task_icon.draw(surface)
@@ -243,7 +240,7 @@ class HUD:
             floor_number: Numéro d'étage
             floor_name: Nom de l'étage
         """
-        if not self.visible or not self.font_ui:
+        if not self.font_ui:
             return
 
         floor_text = t("ui.hud.floor", number=floor_number, name=floor_name)
@@ -279,7 +276,7 @@ class HUD:
         Args:
             surface: Surface de destination
         """
-        if not self.visible or not self.show_interaction_hint_flag or not self.font_ui:
+        if not self.show_interaction_hint_flag or not self.font_ui:
             return
 
         text = self.interaction_hint_text or "E : Interagir"
@@ -320,19 +317,6 @@ class HUD:
         """Cache l'indication d'interaction."""
         self.show_interaction_hint_flag = False
         self.interaction_hint_text = ""
-
-    def set_visible(self, visible: bool) -> None:
-        """
-        Définit la visibilité du HUD.
-
-        Args:
-            visible: True pour afficher, False pour cacher
-        """
-        self.visible = visible
-
-    def is_visible(self) -> bool:
-        """Retourne la visibilité du HUD."""
-        return self.visible
 
 
 class NotificationManager:

@@ -4,7 +4,6 @@ Gère le défilement fluide lors des déplacements d'étage.
 """
 
 import logging
-from typing import Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -94,15 +93,6 @@ class Camera:
             # Déplacement vers la cible avec vitesse variable
             direction = 1.0 if distance > 0 else -1.0
             self.y += move_distance * direction
-    
-    def get_offset(self) -> Tuple[float, float]:
-        """
-        Retourne l'offset de la caméra pour le rendu.
-        
-        Returns:
-            Tuple (offset_x, offset_y) - offset_x toujours 0 pour cette caméra verticale
-        """
-        return (0.0, -self.y)
     
 
     def is_at_target(self) -> bool:

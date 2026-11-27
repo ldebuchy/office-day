@@ -4,6 +4,7 @@ from typing import List, Optional, Tuple, Union
 import pygame
 from src.core.assets import asset_manager
 from src.core.i18n import lines
+from src.core.utils import clamp
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +45,7 @@ class SpeechBubble:
 
         # largeur max dynamique (60% de l’écran, min 250, max 520)
         screen_w = _get_screen_bounds()
-        self.max_width = max_width or max(250, min(int(screen_w * 0.6), 520))
+        self.max_width = max_width or clamp(int(screen_w * 0.6), 250, 520)
 
         # états (le temps avance avec le dt de update, donc s'arrête en pause)
         self.segment_elapsed = 0.0
@@ -110,7 +111,7 @@ class SpeechBubble:
         est = n_chars / max(1, self.cps)
         lines = max(1, len(self._wrap_text(text)))
         est += 0.4 * lines
-        return max(self.min_duration, min(est, self.max_duration))
+        return clamp(est, self.min_duration, self.max_duration)
 
     def _create_bubble(self, text: str):
         lines = self._wrap_text(text)
@@ -277,7 +278,7 @@ class SpeechBubbleManager:
                 continue
             # clamp à l'écran après le suivi de l'ancre, sinon update() l'écrase
             if b.bubble_surface:
-                b.x = max(8, min(b.x, screen_w - b.bubble_surface.get_width() - 8))
+                b.x = clamp(b.x, 8, screen_w - b.bubble_surface.get_width() - 8)
             alive.append(b)
         self.bubbles = alive
 
