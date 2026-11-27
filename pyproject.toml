@@ -1,0 +1,19 @@
+[project]
+name = "office-day"
+version = "1.0.0"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+# F : erreurs (imports inutilisés, redéfinitions F811, noms indéfinis)
+# B : pièges courants (bugbear)
+# E9 : erreurs de syntaxe
+select = ["F", "B", "E9"]

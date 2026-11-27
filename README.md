@@ -1,7 +1,5 @@
 # Office Day
 
-**🥉 3rd place, best game jury prize at the ESIEE 72-hour Game Jam (2025)**
-
 A narrative pixel-art game made in Python and Pygame by a team of four students.
 
 ![Gameplay: three office floors with colleagues, the reception desk and the open elevator](docs/screenshots/gameplay.png)

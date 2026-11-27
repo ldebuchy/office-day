@@ -1,0 +1,5 @@
+-r requirements.txt
+
+pytest>=7.0.0
+ruff>=0.6
+pillow>=10.0  # uniquement pour les scripts de tools/
