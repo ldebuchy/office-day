@@ -11,6 +11,7 @@ Les statistiques viennent de GameplayScene._gather_session_stats() :
 
 import logging
 from collections import Counter
+from itertools import groupby
 from typing import Any, Callable, Dict, List
 
 logger = logging.getLogger(__name__)
@@ -80,8 +81,11 @@ def _help_per_floor(cond: Condition, stats: Stats) -> bool:
 def _tasks_in_floor_order(cond: Condition, stats: Stats) -> bool:
     """« Méthodique » : le joueur a travaillé étage par étage."""
     floors: List[int] = [floor for _, floor, _ in stats["session"].get("completion_log", [])]
-    # TODO(human)
-    return False
+    if len(floors) < int(cond.get("min_tasks", 4)):
+        return False
+    # Étage par étage : une fois qu'on a quitté un étage, on n'y termine plus de tâche
+    blocks = [floor for floor, _ in groupby(floors)]
+    return len(blocks) == len(set(blocks))
 
 
 EVALUATORS: Dict[str, Callable[[Condition, Stats], bool]] = {
