@@ -17,7 +17,7 @@ The game is short (about 5 minutes of real time for 18 in-game minutes), so play
 - **Five office floors (20 to 24).** Human Resources, Marketing, IT, Finance and Management, connected by an elevator. Each floor has its own colleagues and objects to interact with.
 - **18 tasks.** 7 main tasks form a chain of requests from the boss. 11 side tasks include watering a plant, picking up scattered papers, returning a lost badge to security and bringing coffee to a colleague.
 - **Quests driven by data.** Colleagues offer quests, some tasks need an item you pick up elsewhere first (water for the plants, printed documents for the boss), and characters change what they say as the story moves forward.
-- **A living office.** Colleagues walk around, chat with each other in speech bubbles, and a timeline triggers scripted remarks during the morning. The music changes for the last two minutes.
+- **A living office.** Colleagues walk around, chat with each other in speech bubbles, and a timeline triggers scripted remarks during the morning. The music changes for the last in-game minute.
 - **15 trophies and an end-of-day summary**, for example *Explorer*, *Elevator Master* and *Last Minute*.
 - **French and English.** The language can be changed from the main menu and is remembered between sessions.
 

@@ -139,8 +139,9 @@ class GameplayScene(Scene):
 
     def _subscribe_events(self) -> None:
         if self.game_clock and self.audio:
-            # Musique de tension pour les deux dernières minutes
-            switch_time = (self.game_clock.end_time - timedelta(minutes=2)).strftime("%H:%M")
+            # Musique de tension pour la dernière minute de jeu (environ 17 s réelles).
+            # L'horloge n'émet qu'un événement par minute : une durée en secondes serait arrondie.
+            switch_time = (self.game_clock.end_time - timedelta(minutes=1)).strftime("%H:%M")
             self._subscribe(f"TIME_REACHED:{switch_time}", lambda _payload: self.audio.play_music("anxiety", loop=-1))
         self._subscribe(NPC_BUBBLE, self._on_npc_bubble)
 
